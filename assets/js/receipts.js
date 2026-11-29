@@ -15,23 +15,20 @@ function closeSidebar() {
   const list = document.getElementById('receipt-list');
   const status = document.getElementById('receipt-status');
   const refresh = document.getElementById('refresh-receipts');
-  const printIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z" /></svg>';
-
-  function receiptMarkup(receipt, member, printing = false) {
-    const note = receipt.published
-      ? 'The admin has published the election results.'
-      : 'Please wait for the admin to publish the election results.';
+  function receiptMarkup(receipt, member) {
+    const note=receipt.published?'The admin has published the election results.':'Please wait for the admin to publish the election results.';
+    const printing=receipt.printing||{label:'Status unavailable',message:'Refresh or contact an authorized election officer.'};
     return `<article class="receipt-card">
       <div class="receipt-heading"><h2>${esc(receipt.electionTitle)}</h2><span class="receipt-state">✓ Vote recorded</span></div>
       <dl class="receipt-details">
-        <div><dt>Receipt code</dt><dd class="receipt-code">${esc(receipt.receiptCode || 'Not available')}</dd></div>
+        <div><dt>Receipt code</dt><dd class="receipt-code">${esc(receipt.receiptCode||'Not available')}</dd></div>
         <div><dt>Submitted at</dt><dd>${esc(receipt.castAt)}</dd></div>
         <div><dt>Voter</dt><dd>${esc(member.name)}</dd></div>
         <div><dt>Member ID</dt><dd>${esc(member.memberId)}</dd></div>
+        <div><dt>Printing status</dt><dd class="receipt-print-status">${esc(printing.label)}</dd></div>
       </dl>
-      <div class="receipt-footer"><p class="receipt-note">${note}</p>
-        ${printing ? '' : `<div class="receipt-actions"><button type="button" class="receipt-button" data-print="${Number(receipt.id)}" aria-label="${esc('Print / Save PDF: ' + receipt.electionTitle)}">${printIcon}Print / Save PDF</button></div>`}
-      </div>
+      <p class="receipt-note">${esc(printing.message)}</p>
+      <div class="receipt-footer"><p class="receipt-note">${note}</p></div>
     </article>`;
   }
 
@@ -60,7 +57,7 @@ function closeSidebar() {
         const content = document.querySelector('.content'), top = content.scrollTop;
         list.innerHTML = data.receipts.length
           ? data.receipts.map(receipt => receiptMarkup(receipt, data.member)).join('')
-          : '<section class="receipt-empty"><h2>No vote receipts yet</h2><p>Your receipt will appear here after you submit a vote.</p><a class="receipt-button" href="ballot.html">Go to Cast My Vote</a></section>';
+          : '<section class="receipt-empty"><h2>No vote receipts yet</h2><p>Your receipt will appear here after you submit a vote.</p><a class="receipt-button" href="ballot.php">Go to Cast My Vote</a></section>';
         content.scrollTop = top;
         previous = serialized;
       }
@@ -89,16 +86,10 @@ function closeSidebar() {
     return pending;
   }
 
-  // Print the selected receipt in place; closing the dialog leaves this page open.
-  list.addEventListener('click', event => {
-    const button = event.target.closest('[data-print]');
-    if (!button || !list.contains(button)) return;
-    const receipt = saved?.receipts.find(item => Number(item.id) === Number(button.dataset.print));
-    if (!receipt) return;
-    document.getElementById('print-area').innerHTML = '<h1>CoopVote · Vote Receipt</h1>' + receiptMarkup(receipt, saved.member, true);
-    window.print();
-  });
-  window.addEventListener('afterprint', () => { document.getElementById('print-area').innerHTML = ''; });
+  // Browser mitigations only: these cannot stop OS screenshots or external cameras.
+  document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&['p','s'].includes(event.key.toLowerCase()))event.preventDefault();});
+  document.addEventListener('visibilitychange',()=>document.body.classList.toggle('cv-private-screen',document.hidden));
+  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
   refresh.addEventListener('click', () => {
     if (pending || Date.now() < cooldownUntil) return;
     loadReceipts(true).catch(() => {});

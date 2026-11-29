@@ -113,3 +113,69 @@
 }
 :root[data-cv-compact-viewport] .app .content:has(> .ballot-wrap) { overflow-y: auto; }
 :root[data-cv-compact-viewport] .app .content > .ballot-wrap { flex: 1 0 300px; }
+
+/* The ballot keeps its full width while navigation opens as an overlay. */
+.cv-ballot-page .app > #sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  height: 100%;
+  transform: translateX(-100%);
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 200;
+  box-shadow: none;
+}
+.cv-ballot-page .app > #sidebar.open {
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+  box-shadow: 8px 0 24px #0004;
+}
+.cv-ballot-page #overlay.overlay {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.cv-ballot-page #overlay.overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cv-ballot-page .app > .main {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+.cv-ballot-page .app .hamburger,
+.cv-ballot-page .ballot-menu-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+}
+.cv-ballot-page #sidebar .sidebar-logo { position: relative; }
+.cv-ballot-page .ballot-menu-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted2);
+  cursor: pointer;
+}
+.cv-ballot-page .hamburger:focus-visible,
+.cv-ballot-page .ballot-menu-close:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+@media (max-width: 600px) {
+  .cv-ballot-page .app .header:has(#cv-election-picker) {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+}

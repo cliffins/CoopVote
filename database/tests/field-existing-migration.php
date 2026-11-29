@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__,2).'/includes/helpers.php';
+require dirname(__DIR__,2).'/api/routes/voter.php';
+require dirname(__DIR__,2).'/includes/field-migration.php';
+require dirname(__DIR__,2).'/includes/privacy-migration.php';
+if(DB_SETTINGS['environment']!=='test'||!str_starts_with(DB_SETTINGS['socket'],'/tmp/coopvote-db-tests-'))exit(1);
+$p=field_raw_connection();
+$oldReset=hash('sha256','request-email|migration@example.test');$oldReview=hash('sha256','203.0.113.45|repeated_failures|123');
+$p->prepare('INSERT INTO password_reset_limits(key_hash,window_start,last_request,attempts) VALUES(?,NOW(),NOW(),2)')->execute([$oldReset]);
+$p->prepare('INSERT INTO security_alert_reviews(alert_key,reviewed_by,reviewed_at) VALUES(?,1,NOW())')->execute([$oldReview]);
+privacy_verify_integrity($p);$before=field_semantic_fingerprint($p,false);
+$signatures=$p->query('SELECT * FROM vote_integrity ORDER BY vote_id')->fetchAll();
+field_schema_prepare($p);$report=field_convert($p);field_schema_enforce($p);
+if($before!==field_semantic_fingerprint($p))throw new RuntimeException('Original logical data changed across schema and encryption migration.');
+if($signatures!==$p->query('SELECT * FROM vote_integrity ORDER BY vote_id')->fetchAll())throw new RuntimeException('Original signatures changed.');
+$q=$p->prepare('SELECT attempts FROM password_reset_limits WHERE key_hash=?');$q->execute([field_lookup($oldReset,'password_reset_limits.key_hash')]);if((int)$q->fetchColumn()!==2)throw new RuntimeException('Reset limit continuity failed.');
+$q=$p->prepare('SELECT reviewed_by FROM security_alert_reviews WHERE alert_key=?');$q->execute([field_lookup($oldReview,'security_alert_reviews.alert_key')]);if((int)$q->fetchColumn()!==1)throw new RuntimeException('Alert review continuity failed.');
+$report['populated_keyed_identifiers_preserved']=true;$report['pre_schema_logical_records_unchanged']=true;$report['original_vote_signatures_unchanged']=true;$report['scan']=field_storage_scan($p);
+echo json_encode($report,JSON_PRETTY_PRINT),PHP_EOL;

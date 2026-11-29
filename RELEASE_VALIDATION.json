@@ -1,0 +1,33 @@
+{
+  "validated_utc": "2026-11-29T14:38:57.167812+00:00",
+  "overall": "DRAFT \u2014 full regression incomplete",
+  "php_syntax": {
+    "passed": 199,
+    "failed": 0
+  },
+  "configuration_isolation": "PASS: explicit URL preserved and production secrets not loaded in test mode",
+  "backup_crypto": "18 checks PASS",
+  "receipt_rendering": "9 checks PASS",
+  "ballot_ui": "PASS",
+  "page_navigation": "PASS; initial runner used wrong extension, corrected PHP invocation passed",
+  "relational_migration": "19 checks PASS before full runner stopped",
+  "full_regression": {
+    "exit_code": 1,
+    "status": "FAIL/BLOCKED by outdated permission fixtures",
+    "detail": "Test admin has no normalized officer_responsibilities assignments. security/backup returned 403 where the missing-key test expected 503. security-backup-fixture.php still writes the removed users.officer_permissions column. No application permissions were weakened to pass tests."
+  },
+  "secret_scan": {
+    "known_live_secret_values_checked": 6,
+    "matches": 0,
+    "credential_patterns": 0,
+    "sql_insert_statements": 0,
+    "note": "Automated scans of new working tree; not a guarantee or audit of existing GitHub history."
+  },
+  "limitations": [
+    "Not a full-system or 41-requirement PASS.",
+    "November 25\u201326 results do not validate later source revisions automatically.",
+    "Physical ballot printing and printer drivers need hardware acceptance.",
+    "No production writes or live configuration changes performed.",
+    "Browser compatibility, performance timings and lockout timing were not rerun for this release candidate."
+  ]
+}

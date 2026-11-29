@@ -13,6 +13,7 @@
   function clean(type, value) {
     const text = String(value);
     if (type === 'name') return text.replace(nameChars, '');
+    if (type === 'position') return text.replace(/[^\p{L}\p{M} ]/gu, '');
     if (type === 'phone') return text.replace(/[^0-9+ ()-]/g, '').replace(/(?!^)\+/g, '');
     if (type === 'integer' || type === 'digits') return text.replace(/[^0-9]/g, '');
     return text;
@@ -23,6 +24,8 @@
     if (!text) return '';
     if (type === 'name' && (clean(type, text) !== text || !/\p{L}/u.test(text)))
       return 'Use letters, spaces, apostrophes, periods or hyphens. Numbers are not allowed in names.';
+    if (type === 'position' && (clean(type, text) !== text || !/\p{L}/u.test(text)))
+      return 'Use letters and spaces only for the position name.';
     if (type === 'phone') {
       if (!/^\+?[0-9 ()-]+$/.test(text)) return 'Phone numbers cannot contain letters. Use digits and an optional leading +.';
       const digits = text.replace(/[^0-9]/g, '');
@@ -35,7 +38,7 @@
 
   function configure(field) {
     const type = kind(field);
-    if (type === 'name') { field.inputMode = 'text'; field.autocapitalize = 'words'; }
+    if (type === 'name' || type === 'position') { field.inputMode = 'text'; field.autocapitalize = 'words'; }
     if (type === 'phone') field.inputMode = 'tel';
     if (type === 'integer' || type === 'digits') field.inputMode = 'numeric';
   }
@@ -58,13 +61,28 @@
     return { start, value: field.value.slice(0, start) + text + field.value.slice(end) };
   }
 
+  // Calendar dates are evaluated in the election's Philippine timezone.
+  function birthDateMax(minimumAge = 0, now = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(now);
+    const value = type => Number(parts.find(part => part.type === type).value);
+    const year = value('year') - minimumAge, month = value('month');
+    const day = Math.min(value('day'), new Date(Date.UTC(year, month, 0)).getUTCDate());
+    return String(year).padStart(4, '0') + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  }
+
   function validate(scope) {
     const target = typeof scope === 'string' ? document.querySelector(scope) : scope;
     if (!target) return false;
     const fields = [...target.querySelectorAll('input, select, textarea')].filter(field => field.willValidate);
     fields.forEach(field => {
+      const minimumAge = Number(field.dataset?.minAge || 0);
+      if (minimumAge > 0) field.max = birthDateMax(minimumAge);
       const blank = isBlank(field.value);
       field.setCustomValidity(field.required && blank ? 'This field is required.' : message(kind(field), field.value));
+      if (minimumAge > 0 && field.value && field.value > field.max)
+        field.setCustomValidity('Voters must be at least ' + minimumAge + ' years old.');
       if (field.maxLength > 0 && field.value.length > field.maxLength)
         field.setCustomValidity('Use at most ' + field.maxLength + ' characters.');
     });
@@ -89,6 +107,7 @@
     const today = new Date();
     const localDate = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
     doc.querySelectorAll('input[data-max-today]').forEach(field => { field.max = localDate; });
+    doc.querySelectorAll('input[data-min-age]').forEach(field => { field.max = birthDateMax(Number(field.dataset.minAge)); });
     doc.addEventListener('focusin', event => { if (accepts(event.target)) configure(event.target); });
     doc.addEventListener('keydown', event => {
       const field = event.target;
@@ -134,5 +153,5 @@
       if (!validate(event.target)) { event.preventDefault(); event.stopImmediatePropagation(); }
     }, true);
   }
-  return { clean, message, validate, attach, isBlank };
+  return { clean, message, validate, attach, isBlank, birthDateMax };
 });

@@ -8,8 +8,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../includes/validation.php';
+require_once __DIR__ . '/../../includes/profile-photo.php';
 
-function handle_auth(array $args): never
+function handle_auth(array $args)
 {
     $action = $args[0] ?? '';
 
@@ -31,6 +32,16 @@ function handle_auth(array $args): never
         );
     }
 
+    if ($action === 'password-recovery') {
+        require_once BASE_PATH . '/includes/password-recovery.php';
+        handle_password_recovery();
+    }
+
+    if ($action === 'officer-verification') {
+        require_once BASE_PATH . '/includes/officer-verification.php';
+        handle_officer_verification();
+    }
+
     match ($action) {
         'login'          => auth_route_login(),
         'logout'         => auth_route_logout(),
@@ -42,7 +53,7 @@ function handle_auth(array $args): never
 }
 
 /* ── POST auth/login ────────────────────────────────────── */
-function auth_route_login(): never
+function auth_route_login()
 {
     require_method('POST');
 
@@ -53,6 +64,7 @@ function auth_route_login(): never
     if (blank_form_value($password)) json_error('Please enter your password.');
 
     $result = auth_attempt($identifier, $password);
+    persist_login_session();
 
     /*
      * Right password, unverified address: send a fresh code and let the page
@@ -76,6 +88,7 @@ function auth_route_login(): never
 
         auth_boot();
         $_SESSION['pending_verify_user'] = $userId;
+        persist_login_session();
 
         json_out([
             'ok'                => false,
@@ -112,7 +125,7 @@ function auth_route_login(): never
         'role'     => $isVoter ? 'member' : 'admin',
         'roleSlug' => $user['role_slug'],
         'roleName' => $user['role_name'],
-        'redirect' => role_home($user['role_slug']),
+        'redirect' => role_home($user['role_slug'],$user),
         'user'     => [
             'id'       => (int) $user['user_id'],
             'username' => $user['username'],
@@ -135,13 +148,14 @@ function auth_route_logout(): never
 /* ── GET auth/me ────────────────────────────────────────── */
 function auth_route_me(): never
 {
+    $pdo = db();
     $u = current_user();
     if (!$u) {
         json_error('Not signed in.', 401, ['code' => 'UNAUTHENTICATED']);
     }
 
     $name = (string) ($u['full_name'] ?? $u['username']);
-    $preference = db()->prepare('SELECT theme FROM user_preferences WHERE user_id = ?');
+    $preference = $pdo->prepare('SELECT theme FROM user_preferences WHERE user_id = ?');
     $preference->execute([(int) $u['user_id']]);
 
     json_out([
@@ -153,12 +167,16 @@ function auth_route_me(): never
             'email'    => $u['email'],
             'name'     => $name,
             'memberId' => $u['member_no'] ?? '—',
+            'photoUrl' => profile_photo_url($u['photo_url'] ?? null, isset($u['member_id']) ? (int)$u['member_id'] : null),
             'roleSlug' => $u['role_slug'],
             'roleName' => $u['role_name'],
             'role'     => $u['role_slug'] === 'voter' ? 'member' : 'admin',
             'status'   => $u['status'],
             'canWrite' => in_array($u['role_slug'], WRITE_ROLES, true),
-            'home'     => role_home($u['role_slug']),
+            'responsibilities' => officer_permissions($u),
+            'allowedPages' => admin_allowed_pages($u),
+            'responsibilityLabels' => $u['role_slug']==='admin' ? OFFICER_RESPONSIBILITIES : [],
+            'home'     => role_home($u['role_slug'],$u),
         ],
         /* The cooperative's own details, so pages can name it rather than
            showing the product name everywhere. */
@@ -173,6 +191,7 @@ function auth_route_me(): never
 /* ── POST auth/check-username ───────────────────────────── */
 function auth_route_check_username(): never
 {
+    officer_require_any(['manage_officers','manage_voters']);
     require_method('POST');
     /* Only the office asks this now, and answering it for anyone would
        let a stranger work out who holds an account. */
@@ -302,10 +321,7 @@ function auth_route_register(): never
         $userId = (int) $pdo->lastInsertId();
 
         /* Sequential cooperative member number: COOP-0001, COOP-0002, … */
-        $next = (int) $pdo->query(
-            "SELECT COALESCE(MAX(CAST(SUBSTRING(member_no, 6) AS UNSIGNED)), 0) + 1
-               FROM members WHERE member_no LIKE 'COOP-%'"
-        )->fetchColumn();
+        $next = storage_next_member_number($pdo);
         $memberNo = sprintf('COOP-%04d', $next);
 
         $pdo->prepare(
@@ -493,6 +509,7 @@ function store_id_upload(string $field, int $userId): ?string
         json_error('ID photos must be JPG, PNG or WebP images.', 415);
     }
 
+    if(field_enabled())json_error('ID uploads are unavailable. Please contact the cooperative office.',503);
     $dir = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'ids';
     if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
         json_error('Could not create the upload directory.', 500);

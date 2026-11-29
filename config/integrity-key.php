@@ -1,1 +1,6 @@
-<?php /** Private vote integrity key. Preserve with backups. */ return 'af85209047606a50b8912d316d6d561040baa4ece7b5c4deaae3d848db52fe66';
+<?php
+/** Deployment signing key is kept outside the document root. */
+declare(strict_types=1);
+$path = dirname(__DIR__, 2) . '/private/integrity-key.php';
+if (!is_readable($path)) throw new RuntimeException('Configure a private integrity key or COOPVOTE_INTEGRITY_KEY.');
+return require $path;

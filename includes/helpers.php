@@ -417,3 +417,13 @@ function db_transaction(callable $work, int $attempts = 4): mixed
         }
     }
 }
+
+/** Exact identifiers are encrypted; compute the next display number after decryption. */
+function storage_next_member_number(PDO $pdo): int
+{
+    $max=0;
+    foreach($pdo->query('SELECT member_no FROM members')->fetchAll(PDO::FETCH_COLUMN) as $value) {
+        if(preg_match('/^COOP-([0-9]+)$/i',(string)$value,$m))$max=max($max,(int)$m[1]);
+    }
+    return $max+1;
+}

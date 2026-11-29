@@ -35,6 +35,17 @@ function person_name_error(string $name): ?string
     return null;
 }
 
+/** Ballot position names contain letters and spaces, not numbers or symbols. */
+function position_name_error(string $name): ?string
+{
+    if (blank_form_value($name)) return 'Please enter a position name.';
+    if (!preg_match('/^[\p{L}\p{M} ]+$/u', $name) || !preg_match('/\p{L}/u', $name)) {
+        return 'Use letters and spaces only for the position name.';
+    }
+    if (mb_strlen($name, 'UTF-8') > 100) return 'Use at most 100 characters for the position name.';
+    return null;
+}
+
 function phone_number_error(string $phone): ?string
 {
     if ($phone === '') return null;
@@ -72,6 +83,20 @@ function birth_date_error(string $value): ?string
     $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
     if (!$date || $date->format('Y-m-d') !== $value) return 'Enter a valid date of birth.';
     if ($date > new DateTimeImmutable('today')) return 'Date of birth cannot be in the future.';
+    return null;
+}
+
+/** New voter accounts must be at least 16 on the Philippine calendar date. */
+function voter_registration_birth_date_error(string $value, ?DateTimeImmutable $today = null): ?string
+{
+    if ($error = birth_date_error($value)) return $error;
+    if ($value === '') return null; // Requiredness is checked by the caller.
+    $zone = new DateTimeZone('Asia/Manila');
+    $today = ($today ?? new DateTimeImmutable('now', $zone))->setTimezone($zone)->setTime(0, 0);
+    $birth = DateTimeImmutable::createFromFormat('!Y-m-d', $value, $zone);
+    if ($birth > $today || $birth->diff($today)->y < 16) {
+        return 'Voters must be at least 16 years old.';
+    }
     return null;
 }
 

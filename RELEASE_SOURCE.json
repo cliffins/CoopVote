@@ -1,0 +1,23 @@
+{
+  "snapshot_date_utc": "2026-11-29",
+  "upstream_base_commit": "e80d21c72c9d5921656a617d8a19615e9b74dc52",
+  "copied_live_files": 364,
+  "copied_files_modified_for_distribution": [
+    "config/security-local.example.php",
+    "config/config.php",
+    "includes/officer-verification.php"
+  ],
+  "generated_files": [
+    ".htaccess",
+    ".gitignore",
+    "README.md",
+    "DEPLOYMENT_RELEASE.md",
+    "config/integrity-key.php",
+    "deployment-examples/coopvote-db.example.php",
+    "deployment-examples/coopvote-mail.example.php",
+    "RELEASE_NOTES.md",
+    "RELEASE_VALIDATION.json",
+    "RELEASE_SOURCE.json"
+  ],
+  "live_source_unchanged_during_preparation": true
+}

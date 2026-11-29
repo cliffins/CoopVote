@@ -1,0 +1,15 @@
+{
+  "source": "Philippine Statistics Authority PSGC 3Q 2026",
+  "source_url": "https://psa.gov.ph/classification/psgc",
+  "source_file": "https://psa.gov.ph/system/files/scd/PSGC-3Q-2026-Publication-Datafile.xlsx",
+  "retrieval_mirror": "https://psgc.billyjamesramos.com/api/v1/",
+  "retrieved_utc": "2026-11-24",
+  "attribution": "PSA PSGC; CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted to address dropdown grouping. Independent cities grouped by geographicProvinceCode; NCR and BARMM SGA are areas, not provinces.",
+  "counts": {
+    "provinces": 82,
+    "address_areas": 84,
+    "cities_municipalities": 1642,
+    "barangays": 42010
+  },
+  "sha256": "8ddd81059c4a1eaf060fadb2b8d871c35ba041fb9b04c3d825899a9052c7c21f"
+}

@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 function security_alerts(): array
 {
-    $rows = db()->query("SELECT ip_address, COUNT(*) AS attempts,
+    $ipGroup=field_enabled()?'ip_address_lookup':'ip_address';
+    $identifierGroup=field_enabled()?'identifier_lookup':'identifier';
+    $rows = db()->query("SELECT MIN(ip_address) AS ip_address, COUNT(*) AS attempts,
         SUM(created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)) AS recent_attempts,
-        COUNT(DISTINCT identifier) AS accounts, MAX(created_at) AS last_seen, MAX(attempt_id) AS last_id
+        COUNT(DISTINCT $identifierGroup) AS accounts, MAX(created_at) AS last_seen, MAX(attempt_id) AS last_id
         FROM login_attempts WHERE success = 0 AND created_at >= DATE_SUB(NOW(), INTERVAL 1 DAY)
-        GROUP BY ip_address HAVING COUNT(*) >= 3 ORDER BY recent_attempts DESC, attempts DESC LIMIT 30")->fetchAll();
+        GROUP BY $ipGroup HAVING COUNT(*) >= 3 ORDER BY recent_attempts DESC, attempts DESC LIMIT 30")->fetchAll();
     $reviews = db()->query('SELECT alert_key, reviewed_at FROM security_alert_reviews')->fetchAll(PDO::FETCH_KEY_PAIR);
     return array_map(static function ($r) use ($reviews): array {
         $spray = (int) $r['accounts'] >= 5;
         $burst = (int) $r['recent_attempts'] >= 10;
         $kind = $spray ? 'multiple_accounts' : ($burst ? 'rapid_failures' : 'repeated_failures');
         $id = hash('sha256', $r['ip_address'] . '|' . $kind . '|' . $r['last_id']);
+        if(field_enabled())$id=field_lookup($id,'security_alert_reviews.alert_key');
         return ['id' => $id, 'ip' => $r['ip_address'], 'attempts' => (int) $r['attempts'],
             'severity' => $spray || $burst ? 'high' : 'medium', 'lastSeen' => $r['last_seen'],
             'reviewed' => isset($reviews[$id]) && $reviews[$id] >= $r['last_seen'],
