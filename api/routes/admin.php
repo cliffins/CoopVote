@@ -253,6 +253,7 @@ function admin_voters(array $args): never
 
 function admin_voters_list(): array
 {
+    require_once BASE_PATH . '/includes/address-directory.php';
     $rows = db()->query(
         "SELECT u.user_id, u.username, u.email, u.status, u.created_at,
                 m.member_id, m.member_no, m.full_name, m.address,
@@ -289,6 +290,7 @@ function admin_voters_list(): array
             'username'   => $r['username'],
             'email'      => $r['email'],
             'address'    => $r['address'] ?: '',
+            'addressSelection' => voter_existing_address_selection((string)($r['address'] ?? '')),
             /*
              * Voter management knows three states: Active, Suspended and
              * Inactive. The office opens every account itself, and opens it
@@ -395,8 +397,16 @@ function admin_voters_save(int $userId): never
     $memberNo = input_str('memberId', input_str('memberNo'));
 
     $errors = person_fields_errors($first, $last);
-    // Detailed Add Voter form; preserve compatibility with existing full-address records and imports.
-    if (array_key_exists('addressSelection', body())) {
+    // An explicit keep-address action cannot replace the stored value with client text.
+    $preserveAddress = input('preserveAddress') === true;
+    if ($preserveAddress) {
+        if ($userId === 0) json_error('Select an address for the new voter.', 422);
+        $savedAddress = db()->prepare('SELECT address FROM members WHERE user_id = ?');
+        $savedAddress->execute([$userId]);
+        $value = $savedAddress->fetchColumn();
+        if ($value === false) json_error('That member no longer exists. Reload the voter list.', 404);
+        $addr = (string)$value;
+    } elseif (array_key_exists('addressSelection', body())) {
         require_once __DIR__ . '/../../includes/address-directory.php';
         [$addr, $addressErrors] = voter_selected_address(input('addressSelection'));
         $errors = array_merge($errors, $addressErrors);
@@ -425,7 +435,7 @@ function admin_voters_save(int $userId): never
     if ($first === '') $errors['first'] = 'First name is required.';
     if ($last === '')  $errors['last']  = 'Last name is required.';
     if ($dob === '')   $errors['dob'] = 'Date of birth is required.';
-    if ($addr === '')  $errors['address'] = 'Address is required.';
+    if ($addr === '' && !$preserveAddress) $errors['address'] = 'Address is required.';
     if ($userId !== 0 && $memberNo === '') $errors['memberId'] = 'Member ID is required.';
     if (mb_strlen($memberNo, 'UTF-8') > 30) $errors['memberId'] = 'Use at most 30 characters for the member ID.';
     if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -537,9 +547,14 @@ function admin_voters_save(int $userId): never
     $pdo->beginTransaction();
     try {
         $pdo->prepare('UPDATE users SET email = ? WHERE user_id = ?')->execute([$email, $userId]);
-        $pdo->prepare(
-            'UPDATE members SET full_name = ?, address = ?, date_of_birth = ?, member_no = ? WHERE user_id = ?'
-        )->execute([$full, $addr, $dob, $memberNo, $userId]);
+        if ($preserveAddress) {
+            // Do not rewrite even a concurrently corrected address when keeping it.
+            $pdo->prepare('UPDATE members SET full_name = ?, date_of_birth = ?, member_no = ? WHERE user_id = ?')
+                ->execute([$full, $dob, $memberNo, $userId]);
+        } else {
+            $pdo->prepare('UPDATE members SET full_name = ?, address = ?, date_of_birth = ?, member_no = ? WHERE user_id = ?')
+                ->execute([$full, $addr, $dob, $memberNo, $userId]);
+        }
         if ($photo !== null) store_member_profile_photo($pdo,(int)$before['member_id'],$userId,$photo['bytes'],$photo['mime']);
         record_admin_profile_update($pdo,(int)$me['user_id'],$userId);
         $pdo->commit();
@@ -659,13 +674,16 @@ function admin_voters_export(): never
 {
     require_method('GET');
     require_once BASE_PATH . '/includes/voter-import.php';
-    csv_out('coopvote-members.csv',
-        VOTER_IMPORT_HEADERS,
-        array_map(static fn($v) => [
-            $v['memberId'], $v['first'], $v['last'], $v['email'],
-            $v['address'], $v['dobInput'], $v['username'],
-        ], admin_voters_list())
-    );
+    $directory = voter_address_directory();
+    csv_out('coopvote-members.csv', VOTER_IMPORT_HEADERS, array_map(static function ($v) use ($directory) {
+        $selection = $v['addressSelection'];
+        $province = $selection ? $directory[$selection['province']] : null;
+        $city = $selection ? $province['cities'][$selection['city']] : null;
+        // Unknown legacy addresses remain intact in street, with blank location columns requiring review.
+        return [$v['memberId'], $v['first'], $v['last'], $v['email'], $province['name'] ?? '',
+            $city['name'] ?? '', $selection ? $city['barangays'][$selection['barangay']] : '',
+            $selection['street'] ?? $v['address'], $v['dobInput'], $v['username']];
+    }, admin_voters_list()));
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -718,6 +736,9 @@ function admin_elections_save(int $electionId): never
     }
     if ($startTs && $endTs && $endTs <= $startTs) {
         $errors['endDate'] = 'The end date must be after the start date.';
+    }
+    if ($electionId === 0 && $startTs && $endTs && ($scheduleError = election_end_date_error($start, $end))) {
+        $errors['endDate'] = $scheduleError;
     }
     if ($errors) json_error('Please correct the highlighted fields.', 422, ['fields' => $errors]);
 
@@ -781,6 +802,7 @@ function admin_elections_save(int $electionId): never
         if (substr($endSql, 0, 16) === substr($current['end_datetime'], 0, 16)) $endSql = $current['end_datetime'];
         $rescheduled = $startSql !== $current['start_datetime'] || $endSql !== $current['end_datetime'];
         if ($rescheduled) {
+            if ($error = election_end_date_error($startSql, $endSql)) return [$error, 422];
             if ($error = election_preopening_error($pdo, $current)) return [$error, 409];
             if (strtotime($startSql) <= time()) return ['The rescheduled start date and time must be in the future.', 422];
         }
@@ -1059,15 +1081,6 @@ function admin_monitor(): never
     $eid = (int) $election['election_id'];
     $totalVoters = vt_total_voters();
     $votesCast = vt_votes_cast($eid);
-    require_once BASE_PATH . '/includes/ballot-printing.php';
-    if (bp_enabled() && bp_one(db(), 'SELECT election_id FROM ballot_print_config WHERE election_id=?', [$eid])) {
-        // One-voter tally differences can disclose selections even without a ballot-preview endpoint.
-        json_out(['election'=>['id'=>$eid,'title'=>$election['title'],
-          'startDate'=>fmt_datetime($election['start_datetime']),'endDate'=>fmt_datetime($election['end_datetime']),
-          'endDateISO'=>fmt_iso($election['end_datetime']),'totalVoters'=>$totalVoters,'votesCast'=>$votesCast,
-          'positions'=>count(vt_positions($eid))], 'elections'=>$options,'selectedElectionId'=>$selectedId,
-          'candidateTally'=>[], 'privacyMessage'=>'Candidate totals are withheld during voting for elections using private ballot printing.']);
-    }
     // Count selections only within this election and position. Include zero-vote
     // and inactive candidates so already-cast selections remain visible.
     if(field_enabled()) {

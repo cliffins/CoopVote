@@ -6,7 +6,7 @@
   const can=key=>user.responsibilities?.includes(key)===true;
   const isAdmin=user.role==='admin';let accounts=[], overview=null, selected=new URLSearchParams(location.search).get('election')||'', refreshId=0, mutation=false, confirmAction=null;
   $('logout').onclick=()=>CoopVote.logout();
-  const tabs=isAdmin?[['officers','Officer Management'],['approvals','Election Approvals'],['themes','Themes'],['branding','Settings']]:[['themes','Themes']];
+  const tabs=isAdmin?[['officers','Officer Management'],['approvals','Election Approvals'],['themes','Theme & Text Size'],['branding','System Setup']]:[['themes','Theme & Text Size']];
   function closeMenu(){ $('sidebar').classList.remove('open');$('sidebar-overlay').hidden=true;$('menu-toggle').setAttribute('aria-expanded','false');$('sidebar').inert=window.matchMedia('(max-width:900px)').matches; }
   $('menu-toggle').onclick=()=>{const open=!$('sidebar').classList.contains('open');$('sidebar').classList.toggle('open',open);$('sidebar').inert=!open&&window.matchMedia('(max-width:900px)').matches;$('sidebar-overlay').hidden=!open;$('menu-toggle').setAttribute('aria-expanded',String(open));if(open)$('sidebar').querySelector('a')?.focus({preventScroll:true});};
   $('sidebar-overlay').onclick=closeMenu;
@@ -98,12 +98,53 @@
   window.addEventListener('storage',event=>{
     if((event.key==='cv.theme.device'||event.key===null)&&active()==='themes')renderThemes(CoopVoteAppearance.current());
   });
+  const responsibilityGroups = [
+    ['Overview & reports', ['view_dashboard','view_monitor','view_results','view_reports']],
+    ['Voters & candidates', ['manage_voters','manage_candidates']],
+    ['Election setup & approvals', ['manage_elections','approve_open','approve_close','approve_release']],
+    ['Administration', ['manage_officers','manage_security','manage_settings']]
+  ];
+  const responsibilityTitles = {
+    view_dashboard:'Dashboard',view_monitor:'Vote monitoring',view_results:'Election results',view_reports:'Reports',
+    manage_voters:'Voter records',manage_candidates:'Candidate records',manage_elections:'Election setup',
+    approve_open:'Open elections',approve_close:'Close voting',approve_release:'Publish results',
+    manage_officers:'Officer accounts',manage_security:'Security & backups',manage_settings:'System setup'
+  };
+  function groupedResponsibilities(keys) {
+    const groups=responsibilityGroups.map(([title,ordered])=>({title,keys:ordered.filter(key=>keys.includes(key))})).filter(group=>group.keys.length);
+    const known=new Set(responsibilityGroups.flatMap(([,ordered])=>ordered));
+    const remaining=keys.filter(key=>!known.has(key));
+    if(remaining.length)groups.push({title:'Other responsibilities',keys:remaining});
+    return groups;
+  }
+  function responsibilitySummary(account) {
+    return `<button type="button" class="responsibility-view-button" data-responsibilities="${Number(account.id)}" aria-haspopup="dialog" aria-controls="responsibility-dialog" aria-label="View responsibilities for ${esc(account.name)}"><span class="responsibility-total">${account.responsibilities.length}</span><span>Responsibilities</span><span aria-hidden="true">↗</span></button>`;
+  }
+  function showResponsibilities(account) {
+    if(mutation||!account)return;
+    $('responsibility-account-name').textContent=account.name;
+    $('responsibility-view-count').textContent=`${account.responsibilities.length} assigned`;
+    $('responsibility-view-content').innerHTML=account.responsibilities.length?groupedResponsibilities(account.responsibilities).map(group=>`<section class="responsibility-view-group"><h3>${esc(group.title)}</h3><ul>${group.keys.map(key=>`<li>${esc(user.responsibilityLabels?.[key]||responsibilityTitles[key]||key)}</li>`).join('')}</ul></section>`).join(''):'<p class="hint">No module responsibilities assigned.</p>';
+    $('responsibility-dialog').showModal();
+  }
+  function updateResponsibilityCount() {
+    const total=$('responsibility-options').querySelectorAll('input[name="responsibilities"]').length;
+    const selected=$('responsibility-options').querySelectorAll('input[name="responsibilities"]:checked').length;
+    $('responsibility-count').textContent=`${selected} of ${total} selected`;
+  }
+  function renderResponsibilities(selected) {
+    const labels=user.responsibilityLabels||{};
+    $('responsibility-options').innerHTML=groupedResponsibilities(Object.keys(labels)).map((group,index)=>`<section class="responsibility-group" aria-labelledby="responsibility-group-${index}"><h3 id="responsibility-group-${index}">${esc(group.title)}</h3><div class="responsibility-grid">${group.keys.map(key=>`<label class="responsibility-option"><input type="checkbox" name="responsibilities" value="${esc(key)}" ${selected.includes(key)?'checked':''}><span class="responsibility-copy"><strong>${esc(responsibilityTitles[key]||labels[key])}</strong><span class="responsibility-description">${esc(labels[key])}</span></span></label>`).join('')}</div></section>`).join('');
+    updateResponsibilityCount();
+  }
+  $('responsibility-options').addEventListener('change',updateResponsibilityCount);
   function renderAccounts(){
     const query=$('officer-search').value.trim().toLocaleLowerCase(),status=$('officer-status').value;
     const visible=accounts.filter(a=>(!status||a.status===status)&&(!query||[a.name,a.username,a.email].join(' ').toLocaleLowerCase().includes(query)));
     $('officer-count').textContent=visible.length+' of '+accounts.length+' accounts';
-    $('accounts').innerHTML=visible.map(a=>`<tr><td>${esc(a.name)}${a.id===user.id?' (you)':''}<details class="officer-responsibility-summary"><summary>${a.responsibilities.length} responsibilities</summary>${a.responsibilities.map(key=>`<div>${esc(user.responsibilityLabels[key]||key)}</div>`).join('')||'Read-only'}</details></td><td>${esc(a.username)}</td><td>${esc(a.email)}<div class="officer-verification-note">${a.verification==='verified'?'Email verified':a.verification==='pending'?'Pending verification':'Existing account — verification rollout pending'}${a.pendingEmail && a.purpose==='email_change'?`<br>Pending new email: ${esc(a.pendingEmail)}`:''}${a.canResend && a.deliveryStatus==='failed'?'<br>Email delivery failed. Use Resend Verification.':''}</div>${a.canResend?`<button type="button" class="verification-action" data-resend="${a.id}">Resend Verification</button>`:''}${a.canCancelEmailChange?`<button type="button" class="verification-action" data-cancel-email="${a.id}">Cancel Email Change</button>`:''}</td><td><span class="status ${a.status==='active'?'good':''}">${esc(a.status)}</span></td><td><div class="row-actions officer-actions"><button type="button" class="officer-action" data-edit="${a.id}">Edit</button>${a.id!==user.id && (a.status==='active'||a.status==='pending_verification'||a.canActivate)?`<button type="button" class="officer-action ${a.status==='active'?'danger-outline':''}" data-status="${a.id}">${a.status==='active'||a.status==='pending_verification'?'Deactivate':'Activate'}</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="5" class="empty-cell">No officers match your filters.</td></tr>';
+    $('accounts').innerHTML=visible.map(a=>`<tr><td>${esc(a.name)}${a.id===user.id?' (you)':''}${responsibilitySummary(a)}</td><td>${esc(a.username)}</td><td>${esc(a.email)}<div class="officer-verification-note">${a.verification==='verified'?'Email verified':a.verification==='pending'?'Pending verification':'Existing account — verification rollout pending'}${a.pendingEmail && a.purpose==='email_change'?`<br>Pending new email: ${esc(a.pendingEmail)}`:''}${a.canResend && a.deliveryStatus==='failed'?'<br>Email delivery failed. Use Resend Verification.':''}</div>${a.canResend?`<button type="button" class="verification-action" data-resend="${a.id}">Resend Verification</button>`:''}${a.canCancelEmailChange?`<button type="button" class="verification-action" data-cancel-email="${a.id}">Cancel Email Change</button>`:''}</td><td><span class="status ${a.status==='active'?'good':''}">${esc(a.status)}</span></td><td><div class="row-actions officer-actions"><button type="button" class="officer-action" data-edit="${a.id}">Edit</button>${a.id!==user.id && (a.status==='active'||a.status==='pending_verification'||a.canActivate)?`<button type="button" class="officer-action ${a.status==='active'?'danger-outline':''}" data-status="${a.id}">${a.status==='active'||a.status==='pending_verification'?'Deactivate':'Activate'}</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="5" class="empty-cell">No officers match your filters.</td></tr>';
     $('accounts').querySelectorAll('.status').forEach(b=>{const active=b.classList.contains('good');b.className='badge '+(active?'badge-green':'badge-muted');b.textContent=active?'Active':b.textContent==='pending_verification'?'Pending Verification':'Deactivated';});
+    $('accounts').querySelectorAll('[data-responsibilities]').forEach(b=>b.onclick=()=>showResponsibilities(accounts.find(a=>a.id===Number(b.dataset.responsibilities))));
     $('accounts').querySelectorAll('[data-edit]').forEach(b=>{
       b.className='icon-btn edit';b.title='Edit officer';b.setAttribute('aria-label','Edit officer');
       b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg>';
@@ -119,7 +160,7 @@
       b.onclick=()=>ask(label+' Officer',`${label} ${a.name}'s Administrator account?`,false,()=>api('accounts/'+a.id,'POST',{status}),status==='active'?'Officer activated.':'Officer deactivated.',status!=='active');
     });
   }
-  function openOfficer(a){if(mutation)return;const f=$('officer-form');f.reset();f.querySelector('.form-error').textContent='';f.elements.id.value=a?.id||'';f.elements.name.value=a?.name||'';f.elements.username.value=a?.username||'';f.elements.username.disabled=!!a;f.elements.email.value=a?.email||'';$('officer-title').textContent=a?'Edit Officer':'Add Officer';$('save-officer').textContent=a?'Save Changes':'Create Officer';$('responsibility-options').innerHTML=Object.entries(user.responsibilityLabels||{}).map(([key,label])=>`<label class="responsibility-option"><input type="checkbox" name="responsibilities" value="${esc(key)}" ${(a?.responsibilities||[]).includes(key)?'checked':''}><span>${esc(label)}</span></label>`).join('');$('officer-dialog').showModal();}
+  function openOfficer(a){if(mutation)return;const f=$('officer-form');f.reset();f.querySelector('.form-error').textContent='';f.elements.id.value=a?.id||'';f.elements.name.value=a?.name||'';f.elements.username.value=a?.username||'';f.elements.username.disabled=!!a;f.elements.email.value=a?.email||'';$('officer-title').textContent=a?'Edit Officer':'Add Officer';$('save-officer').textContent=a?'Save Changes':'Create Officer';renderResponsibilities(a?.responsibilities||[]);$('officer-dialog').showModal();}
   $('add-officer').onclick=()=>openOfficer();
   $('officer-search').addEventListener('input',renderAccounts);
   $('officer-status').onchange=renderAccounts;
@@ -200,9 +241,27 @@
     ${r?`<div><strong>${r.approvals} of ${r.required_approvals} approvals</strong><progress max="${r.required_approvals}" value="${Math.min(r.approvals,r.required_approvals)}" aria-label="Admin approvals"></progress></div>${r.proposed_end?`<p>Proposed reopening deadline: ${esc(r.proposed_end)}</p>`:''}<ul class="decision-list">${r.decisions.map(d=>`<li><strong>${esc(d.name)} — ${d.decision==='approve'?'Approved':'Rejected'}</strong><p class="hint">${esc(d.decided_at)}</p>${d.note?`<p>${esc(d.note)}</p>`:''}</li>`).join('')}</ul>`:''}
     ${!can('approve_open')?'<p class="hint">You may view this review. Opening approval is not assigned to your account.</p>':''}
     ${r?.stale?'<p>The election changed or its deadline passed. Submit it again for review.</p>':''}
-    ${eligible&&resubmit&&can('approve_open')?`<form id="request-form" class="request-form">${e.status==='Closed'?'<label>New closing date and time<input name="proposedEnd" type="datetime-local" required></label>':''}<p class="form-error" role="alert"></p><div class="form-actions single-action"><button type="submit" class="primary">${r?'Resubmit for Approval':'Submit for Approval'}</button></div></form>`:''}
+    ${eligible&&resubmit&&can('approve_open')?`<form id="request-form" class="request-form">${e.status==='Closed'?'<label>New closing date and time<input name="proposedEnd" type="datetime-local" required><span class="hint">Philippine time (UTC+8). Choose a future deadline on a date after the election start date.</span></label>':''}<p class="form-error" role="alert"></p><div class="form-actions single-action"><button type="submit" class="primary">${r?'Resubmit for Approval':'Submit for Approval'}</button></div></form>`:''}
     ${eligible&&r&&!resubmit&&can('approve_open')?`<div class="review-actions"><div class="toolbar-actions">${!reviewed?`<button type="button" class="${ready?'':'primary'}" id="approve">Approve</button><button type="button" class="danger-outline" id="reject">Reject</button>`:'<span class="hint">Your decision is recorded.</span>'}</div>${ready?`<button type="button" class="primary" id="open-election">${e.status==='Closed'?'Reopen Election':'Open Election'}</button>`:''}</div>`:''}</div>`;
-    if($('request-form'))$('request-form').onsubmit=event=>{event.preventDefault();const body=e.status==='Closed'?{proposedEnd:event.currentTarget.elements.proposedEnd.value}:{};run(event.submitter,()=>api('elections/'+e.id+'/submit','POST',body),null,'Election submitted for approval.');};
+    if($('request-form')) {
+      const form=$('request-form'),end=form.elements.proposedEnd;
+      if(end) {
+        const update=()=>{
+          const valid=CoopVoteSchedule.validateEnd(end,e.start);
+          form.querySelector('.form-error').textContent=end.value&&!valid?end.validationMessage:'';
+          end.setAttribute('aria-invalid',String(!!end.value&&!valid));
+          return valid;
+        };
+        ['input','change','focus'].forEach(type=>end.addEventListener(type,update));
+        update();
+      }
+      form.onsubmit=event=>{
+        event.preventDefault();
+        if(end && !CoopVoteSchedule.validateEnd(end,e.start)){end.reportValidity();return;}
+        const body=end?{proposedEnd:end.value}:{};
+        run(event.submitter,()=>api('elections/'+e.id+'/submit','POST',body),null,'Election submitted for approval.');
+      };
+    }
     if($('approve'))$('approve').onclick=()=>ask('Approve Election',`Approve ${e.title} for opening?`,false,()=>api('elections/'+e.id+'/decide','POST',{requestId:r.request_id,decision:'approve'}),'Election approved.');
     if($('reject'))$('reject').onclick=()=>ask('Reject Election',`Explain what needs to change in ${e.title}.`,true,note=>api('elections/'+e.id+'/decide','POST',{requestId:r.request_id,decision:'reject',note}),'Election rejected.',true);
     if($('open-election')) { $('open-election').disabled=!!e.openingConflict; $('open-election').title=e.openingConflict||''; }

@@ -1,33 +1,78 @@
 {
-  "validated_utc": "2026-11-29T14:38:57.167812+00:00",
-  "overall": "DRAFT \u2014 full regression incomplete",
-  "php_syntax": {
-    "passed": 199,
-    "failed": 0
+  "prepared_utc": "2026-12-10T17:43:38.784000+00:00",
+  "release": "v1.1.0-rc.1",
+  "overall": "PRE-RELEASE: focused checks pass; comprehensive regression pending",
+  "environment": {
+    "php": "8.4.28",
+    "node": "v24.24.0",
+    "mariadb": "mariadb from 11.4.12-MariaDB, client 15.2 for debian-linux-gnu (x86_64) using  EditLine wrapper",
+    "browser": "Playwright Chromium headless",
+    "database": "Disposable coopvote_test; Unix socket; synthetic records",
+    "email": "Disabled",
+    "production_writes": false
   },
-  "configuration_isolation": "PASS: explicit URL preserved and production secrets not loaded in test mode",
-  "backup_crypto": "18 checks PASS",
-  "receipt_rendering": "9 checks PASS",
-  "ballot_ui": "PASS",
-  "page_navigation": "PASS; initial runner used wrong extension, corrected PHP invocation passed",
-  "relational_migration": "19 checks PASS before full runner stopped",
-  "full_regression": {
-    "exit_code": 1,
-    "status": "FAIL/BLOCKED by outdated permission fixtures",
-    "detail": "Test admin has no normalized officer_responsibilities assignments. security/backup returned 403 where the missing-key test expected 503. security-backup-fixture.php still writes the removed users.officer_permissions column. No application permissions were weakened to pass tests."
+  "current_snapshot_checks": {
+    "syntax": {
+      "total": 262,
+      "php": 199,
+      "javascript": 63,
+      "failed": 0
+    },
+    "focused_suites": {
+      "passed": 5,
+      "failed": 0,
+      "backup_crypto_assertions": 18,
+      "receipt_rendering_assertions": 9
+    },
+    "scheduling_browser": {
+      "passed": 17,
+      "failed": 0,
+      "viewports": [
+        1366,
+        390,
+        320
+      ]
+    },
+    "critical_integration": {
+      "passed": 8,
+      "failed": 0,
+      "harness_correction": "Corrected required -> enabled precinct input, reset disposable fixture and reran; no app changes."
+    }
   },
-  "secret_scan": {
-    "known_live_secret_values_checked": 6,
-    "matches": 0,
-    "credential_patterns": 0,
-    "sql_insert_statements": 0,
-    "note": "Automated scans of new working tree; not a guarantee or audit of existing GitHub history."
+  "historical_evidence": [
+    {
+      "record": "voter-import-align-20261208",
+      "passed": 28,
+      "total": 28,
+      "classification": "Historical focused execution, not automatically final-package coverage",
+      "source_record_sha256": "c20f494b6f78ab446091745dc84dcf9d8939832ddca7be17740bba7562460a33"
+    },
+    {
+      "record": "voter-edit-export-20261208",
+      "passed": 22,
+      "total": 22,
+      "classification": "Historical focused execution, not automatically final-package coverage",
+      "source_record_sha256": "0e3bbe2778838c4a9817a5587b7c5dcbee68d4d359382280538b7d373f341684"
+    },
+    {
+      "record": "schedule-ampm-20261210",
+      "passed": 17,
+      "total": 17,
+      "classification": "Historical focused execution, not automatically final-package coverage",
+      "source_record_sha256": "79bc73f89e2a0355851c3f777d4a9ee19e46964958fc493b7f0533467222bcfa"
+    }
+  ],
+  "distribution_scan": {
+    "files_scanned": 386,
+    "known_private_values_checked": 7,
+    "findings": [],
+    "scope": "New release tree and workbook XML only; existing remote history is not certified."
   },
   "limitations": [
-    "Not a full-system or 41-requirement PASS.",
-    "November 25\u201326 results do not validate later source revisions automatically.",
-    "Physical ballot printing and printer drivers need hardware acceptance.",
-    "No production writes or live configuration changes performed.",
-    "Browser compatibility, performance timings and lockout timing were not rerun for this release candidate."
+    "Full combined regression not executed; older permission fixtures need reconciliation with normalized responsibilities.",
+    "No 41/41-requirement pass or formal UAT/pilot completion claimed.",
+    "Edge, performance timings and 15/30/60-second lockout timings not rerun for this package.",
+    "No production data migration, real mail delivery or physical printer acceptance performed.",
+    "Original deployment keys are required when upgrading existing encrypted records."
   ]
 }

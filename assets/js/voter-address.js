@@ -18,7 +18,7 @@
     retry().hidden = !action;
     retry().style.display = action ? "" : "none";
   }
-  async function loadProvinces() {
+  async function loadProvinces(selection = null) {
     const current = ++generation;
     fill('province', [], 'Loading provinces / areas…', false);
     fill('city', [], 'Select province / area first', false);
@@ -29,9 +29,23 @@
       if (!active || current !== generation) return;
       provinces = options;
       fill('province', options, 'Select province / area', true);
-      message('Select your province / area, city / municipality, then barangay.');
+      if (selection) {
+        field('province').value = selection.province;
+        message('Loading the saved address…');
+        const [cities, barangays] = await Promise.all([
+          CoopVote.api('voters/address-options&province=' + encodeURIComponent(selection.province)),
+          CoopVote.api('voters/address-options&province=' + encodeURIComponent(selection.province) + '&city=' + encodeURIComponent(selection.city))
+        ]);
+        if (!active || current !== generation) return;
+        fill('city', cities, 'Select city / municipality', true);
+        field('city').value = selection.city;
+        fill('barangay', barangays, 'Select barangay', true);
+        field('barangay').value = selection.barangay;
+        if (!field('province').value || !field('city').value || !field('barangay').value) throw Error('Address choices changed.');
+        message('Saved address loaded. Review the location and street before saving.');
+      } else message('Select your province / area, city / municipality, then barangay.');
     } catch (_) {
-      if (active && current === generation) message('Address choices could not load. Please retry.', loadProvinces);
+      if (active && current === generation) message('Address choices could not load. Please retry.', () => loadProvinces(selection));
     }
   }
   async function provinceChanged() {
@@ -63,13 +77,18 @@
       if (active && current === generation) message('Barangays could not load. Please retry.', cityChanged);
     }
   }
-  function reset(creating) {
-    active = creating;
+  function reset(enabled, selection = null) {
+    active = enabled;
     ++generation;
-    field('street').disabled = !creating;
-    field('street').required = creating;
-    ['province', 'city', 'barangay'].forEach(name => { field(name).required = creating; field(name).disabled = true; });
-    if (creating) loadProvinces();
+    field('street').value = selection?.street || '';
+    field('street').disabled = !enabled;
+    field('street').required = enabled;
+    ['province', 'city', 'barangay'].forEach(name => {
+      field(name).required = enabled;
+      fill(name, [], 'Select address', false);
+    });
+    message('');
+    if (enabled) loadProvinces(selection);
   }
   function read() {
     for (const name of ['province', 'city', 'barangay', 'street']) {

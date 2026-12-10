@@ -1492,14 +1492,14 @@
   <link rel="stylesheet" href="../assets/css/ballot-layout.css?v=20261123-drawer" />
   <script src="../assets/js/viewport.js?v=20260911-layout1" defer></script>
   <link rel="stylesheet" href="../assets/css/themes.css?v=20260915">
-  <script src="../assets/js/appearance.js?v=20261128-permissions"></script>
+  <script src="../assets/js/appearance.js?v=20261202-precinct"></script>
   <link rel="stylesheet" href="../assets/css/navigation.css?v=20261019-sidebar-first-paint" />
   <script src="../assets/js/navigation.js?v=20261128-permissions"></script>
   <script src="../assets/js/branding.js?v=20261019-sidebar-stable"></script>
   <script src="../assets/js/voter-navigation.js?v=20261019-sidebar-stable"></script>
   <link rel="stylesheet" href="../assets/css/tables.css?v=20260918-scroll-position" />
   <link rel="stylesheet" href="../assets/css/compact-ui.css?v=20261113-clean-logo" />
-  <link rel="stylesheet" href="../assets/css/typography.css?v=20261123-dm-sans" />
+  <link rel="stylesheet" href="../assets/css/typography.css?v=20261130-font-size" />
 <style>@media print { body { display:none !important; } }
 body.cv-private-screen #main-content { visibility:hidden; }</style>
 <script>
@@ -1556,9 +1556,6 @@ window.addEventListener('pageshow', e => { if(e.persisted) location.reload(); })
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
           </svg></div>
         <div class="logo-text">Coop<span>Vote</span></div>
-        <button type="button" class="ballot-menu-close" onclick="closeSidebar()" aria-label="Close the menu" title="Close the menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
-        </button>
       </div>
 
       <div class="sidebar-section">Member</div>
@@ -1672,7 +1669,7 @@ window.addEventListener('pageshow', e => { if(e.persisted) location.reload(); })
   </div>
 
   <script src="../assets/js/validation.js?v=20260911-required2"></script>
-  <script src="../assets/js/app.js?v=20261128-permissions"></script>
+  <script src="../assets/js/app.js?v=20261202-precinct"></script>
   <script>
     /* ─────────────────────────────────────────
        STATE
@@ -1760,6 +1757,7 @@ window.addEventListener('pageshow', e => { if(e.persisted) location.reload(); })
         .then(data => initBallot(data))
         .catch(err => {
           initBallot(null);
+          if(err.status===403)document.getElementById('main-content').innerHTML='<div class="success-screen"><h2>Precinct access required</h2><p>'+esc(err.message)+'</p><a class="btn-dash" href="dashboard.php">Back to Dashboard</a></div>';
           CoopVote.toast(err.message || 'Could not load data from the server.', 'error');
         });
     }
@@ -2100,7 +2098,7 @@ window.addEventListener('pageshow', e => { if(e.persisted) location.reload(); })
           submitting = false;
           CoopVoteVoterNavigation.voted(ballotData.election.id);
           document.getElementById('confirm-modal').classList.remove('show');
-          renderSuccess(result.receiptCode, result.printingAvailable);
+          renderSuccess(result.receiptCode);
         })
         .catch(err => {
           submitting = false;
@@ -2124,19 +2122,9 @@ window.addEventListener('pageshow', e => { if(e.persisted) location.reload(); })
     /* ─────────────────────────────────────────
        SUCCESS SCREEN
     ───────────────────────────────────────── */
-    function renderSuccess(receiptCode, printingAvailable) {
+    function renderSuccess(receiptCode) {
       selections = {};
       document.getElementById('confirm-list')?.replaceChildren();
-      if (printingAvailable) {
-        const title = ballotData?.election?.title || 'the election';
-        ballotData = null;
-        document.getElementById('main-content').innerHTML = `<div class="success-screen"><div class="success-title">Vote recorded</div>
-          <p class="success-msg">Your electronic vote in ${esc(title)} has been recorded. Keep this receipt code until your paper ballot has been verified and deposited.</p>
-          <div class="success-receipt"><span class="receipt-label">Receipt Code</span><p style="font-size:1.15rem;overflow-wrap:anywhere;letter-spacing:.08em">${esc(receiptCode)}</p></div>
-          <p class="success-msg">Use the supervised printing station. Only you should inspect the printed selections. This receipt does not show your choices. It is also available in My Receipt; authorized officers can use it to check printing status.</p>
-          <a href="receipts.php" class="btn-dash">My Vote Receipts</a></div>`;
-        return;
-      }
       const c = document.getElementById('main-content');
       const election = ballotData?.election;
       const now = new Date();

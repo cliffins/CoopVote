@@ -1412,7 +1412,7 @@
   <link rel="stylesheet" href="../assets/css/responsive.css?v=20261019-mobile-layout" />
   <script src="../assets/js/viewport.js?v=20260911-layout1" defer></script>
   <link rel="stylesheet" href="../assets/css/themes.css?v=20260915">
-  <script src="../assets/js/appearance.js?v=20261128-permissions"></script>
+  <script src="../assets/js/appearance.js?v=20261202-precinct"></script>
   <link rel="stylesheet" href="../assets/css/navigation.css?v=20261019-sidebar-first-paint" />
   <script src="../assets/js/navigation.js?v=20261128-permissions"></script>
   <script src="../assets/js/branding.js?v=20261019-sidebar-stable"></script>
@@ -1421,7 +1421,7 @@
   <link rel="stylesheet" href="../assets/css/responsive-tables.css?v=20261112-reference-layout" />
   <script src="../assets/js/responsive-tables.js?v=20261112-table-layout" defer></script>
   <link rel="stylesheet" href="../assets/css/compact-ui.css?v=20261114-voter-filter" />
-  <link rel="stylesheet" href="../assets/css/typography.css?v=20261123-dm-sans" />
+  <link rel="stylesheet" href="../assets/css/typography.css?v=20261130-font-size" />
 </head>
 
 <body>
@@ -1499,7 +1499,7 @@
           <button type="button" class="btn btn-ghost" id="address-retry" style="display:none" hidden>Retry address choices</button>
         </div>
         <div class="form-row full" id="address-existing">
-          <div class="field"><label for="f-address">Address <span id="address-required" hidden>(Required)</span></label><input type="text" id="f-address" placeholder="Full address" /></div>
+          <div class="field"><label for="f-address">Existing address</label><input type="text" id="f-address" readonly aria-describedby="address-legacy-note" /><p class="field-hint" id="address-legacy-note">This address needs review before it can fill the dropdowns. Keep it unchanged, or uncheck Keep existing address to select the correct location.</p><label><input type="checkbox" id="keep-existing-address" checked onchange="toggleExistingAddress()" style="width:auto;accent-color:var(--gold)"> Keep existing address</label></div>
         </div>
       </div>
       <div class="modal-foot">
@@ -1846,6 +1846,8 @@
 
         <p id="voter-registration-status" role="status" style="min-height:20px;color:var(--muted);font-size:.82rem">Checking voter registration availability...</p>
 
+        <p id="voter-export-status" role="status" style="color:var(--muted);font-size:.82rem"></p>
+
         <!-- TABLE -->
         <div class="table-card">
           <div class="table-scroll">
@@ -1878,9 +1880,9 @@
   </div>
 
   <script src="../assets/js/validation.js?v=20261114-voter-min-age"></script>
-  <script src="../assets/js/app.js?v=20261128-permissions"></script>
+  <script src="../assets/js/app.js?v=20261202-precinct"></script>
   <script src="../assets/js/voter-registration.js?v=20261012"></script>
-  <script src="../assets/js/voter-address.js?v=20261124-dropdown"></script>
+  <script src="../assets/js/voter-address.js?v=20261208-edit-export"></script>
   <script>
     /* ─────────────────────────────────────────
        STATE
@@ -2040,7 +2042,7 @@
           <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
         </svg>
         <p>${isSearching ? 'No voters match your search or filters.' : 'No voters registered yet.'}</p>
-        ${!isSearching ? `<span class="empty-hint">Members appear here once they register through the sign-up page.</span>` : ''}
+        ${!isSearching ? `<span class="empty-hint">Use Add Voter or Import Voters to register members through the cooperative office.</span>` : ''}
       </div>
     </td></tr>`;
         pagInfo.textContent = '0 records';
@@ -2242,17 +2244,26 @@
     }
 
     function setVoterRequiredFields(required) {
-      ['dob', 'address'].forEach(field => {
+      ['dob'].forEach(field => {
         document.getElementById('f-' + field).required = required;
         document.getElementById(field + '-required').hidden = !required;
       });
     }
 
-    function setVoterAddressMode(creating) {
-      document.getElementById('address-details').hidden = !creating;
-      document.getElementById('address-existing').style.display = creating ? 'none' : '';
-      document.getElementById('f-address').disabled = creating;
-      CoopVoteAddress.reset(creating);
+    function setVoterAddressMode(creating, voter = null) {
+      const legacy = !creating && !voter?.addressSelection;
+      document.getElementById('address-existing').style.display = legacy ? '' : 'none';
+      document.getElementById('f-address').value = voter?.address || '';
+      document.getElementById('f-address').disabled = true;
+      document.getElementById('keep-existing-address').checked = legacy;
+      document.getElementById('address-details').hidden = legacy;
+      CoopVoteAddress.reset(!legacy, voter?.addressSelection || null);
+    }
+
+    function toggleExistingAddress() {
+      const keep = document.getElementById('keep-existing-address').checked;
+      document.getElementById('address-details').hidden = keep;
+      CoopVoteAddress.reset(!keep);
     }
 
     function setVoterMinimumAge(creating) {
@@ -2291,7 +2302,7 @@
       if (!v) return;
       resetVoterPhoto(v);
       setVoterMinimumAge(false);
-      setVoterAddressMode(false);
+      setVoterAddressMode(false, v);
       setVoterRequiredFields(true);
       document.getElementById('modal-title').textContent = 'Edit Voter';
       document.getElementById('row-voter-status').style.display = '';
@@ -2334,12 +2345,13 @@
       }
 
       const editId = document.getElementById('edit-id').value;
-      const addressSelection = editId ? null : CoopVoteAddress.read();
-      if (!editId && !addressSelection) return;
-      const address = editId ? document.getElementById('f-address').value.trim() : '';
+      const preserveAddress = !!editId && document.getElementById('keep-existing-address').checked;
+      const addressSelection = preserveAddress ? null : CoopVoteAddress.read();
+      if (!preserveAddress && !addressSelection) return;
 
       const payload = {
-        first, last, email, address,
+        first, last, email,
+        ...(preserveAddress ? {preserveAddress:true} : {addressSelection}),
         ...(voterPhotoData===undefined?{}:{photoData:voterPhotoData}),
         dob:     document.getElementById('f-dob').value,
         memberId: document.getElementById('f-memberid').value.trim(),
@@ -2347,7 +2359,6 @@
 
 
       if (!editId) {
-        payload.addressSelection = addressSelection;
         payload.username = document.getElementById('f-username').value.trim();
         return CoopVote.api('voters', { method: 'POST', body: payload })
           .then(res => {
@@ -2471,14 +2482,20 @@
         showToast('No voter data to export.', 'warn');
         return;
       }
-      if (await CoopVote.download('voters/export')) showToast('Your CSV download is starting.', 'success');
+      if (await CoopVote.download('voters/export')) {
+        const review = allVoters.filter(v => !v.addressSelection).length;
+        document.getElementById('voter-export-status').textContent = review
+          ? 'Downloaded using the import columns. ' + review + ' address(es) need review: their original text is kept in street; province, city and barangay are blank.'
+          : 'Downloaded using the same columns as the import template. Import creates new accounts; it does not update existing voters.';
+        showToast('Your CSV download is starting. See the export note above the table.', 'success');
+      }
     }
 
     /* ─────────────────────────────────────────
        MODAL HELPERS
     ───────────────────────────────────────── */
     function openModal(id) { document.getElementById(id).classList.add('show') }
-    function closeModal(id) { document.getElementById(id).classList.remove('show') }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); if (id === 'voter-modal') CoopVoteAddress.reset(false); }
 
     /* ─────────────────────────────────────────
        TOAST
@@ -2522,11 +2539,12 @@
           <h3 id="import-note-title">Before you import</h3>
           <dl>
             <div><dt>File format</dt><dd><strong>CSV UTF-8 (.csv)</strong> only. Download a template below, fill it in, and save as CSV UTF-8 before uploading. Excel (.xlsx) files cannot be uploaded directly. Maximum: <strong>100 voters · 256 KB per file.</strong></dd></div>
-            <div><dt>Required voter information</dt><dd>First name, last name, email address, full address, and date of birth. Voters must be at least 16 years old.</dd></div>
+            <div><dt>Required voter information</dt><dd>First name, last name, email address, province / area, city / municipality, barangay, street / purok / sitio, and date of birth. Voters must be at least 16 years old.</dd></div>
             <div><dt>Optional information</dt><dd>Member ID and username. Leave these cells blank to generate them automatically.</dd></div>
           </dl>
           <p>Use <strong>YYYY-MM-DD</strong> (e.g. 1999-03-15) or <strong>DD/MM/YYYY</strong> (e.g. 15/03/1999) for dates of birth. Slash dates always mean <strong>day/month/year</strong>. Check the converted date under Voter details before importing. Use a different email address for each voter.</p>
-          <details><summary>Template columns</summary><p>Keep these column names and their order, including optional columns:</p><code>memberId, first, last, email, address, dob, username</code></details>
+          <details><summary>Template columns</summary><p>Keep these column names and their order, including optional columns:</p><code>memberId, first, last, email, province, city, barangay, street, dob, username</code></details>
+          <p>Use the same address names as Add Voter. The Excel template includes a filterable <strong>Address Guide</strong> with valid province, city, and barangay combinations. Enter the street / purok / sitio separately. Use the <strong>Voters</strong> sheet when saving as CSV UTF-8. Export now uses these same columns. If an old address cannot be matched, its full text stays in street and the location columns are blank; review and complete those fields first. Import creates new accounts and does not update existing voters. Older single-address templates must be transferred to the new format.</p>
           <p class="import-note-next">Choose your file, then click <strong>Preview List</strong> to review the information before importing.</p>
         </aside>
         <div class="import-controls"><button type="button" class="btn btn-outline" id="import-template">Excel Template</button><button type="button" class="btn btn-outline" id="import-template-csv">CSV Template</button><input id="import-file" aria-label="CSV file to import" aria-describedby="import-instructions" type="file" accept=".csv,text/csv"><button type="button" class="btn btn-gold" id="import-preview" disabled>Preview List</button></div>
@@ -2541,7 +2559,7 @@
     </div>
     <footer><button type="button" class="btn btn-outline" id="import-new" hidden>Finish &amp; Start New Import</button><button type="button" class="btn btn-outline" id="import-email" hidden>Send / Retry Emails</button><button type="button" class="btn btn-gold" id="import-download" hidden>Download Credentials</button><button type="button" class="btn btn-gold" id="import-confirm" hidden disabled>Import Valid Voters</button></footer>
   </dialog>
-  <script src="../assets/js/voter-import.js?v=20261113-dob-format"></script>
+  <script src="../assets/js/voter-import.js?v=20261208-address"></script>
 </body>
 
 </html>

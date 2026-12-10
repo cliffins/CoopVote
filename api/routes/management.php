@@ -124,6 +124,8 @@ function management_dispatch(array $args): never
                     governance_fail('A closed election needs a proposed reopening deadline. A draft election uses its saved dates.');
                 if ($state === 'Draft' && strtotime($e['end_datetime']) <= time())
                     governance_fail('Update the election end date before requesting approval.');
+                if ($error = election_end_date_error($e['start_datetime'], $end ?? $e['end_datetime']))
+                    governance_fail($error, 422);
                 if ($error = election_candidate_coverage_error($pdo, $eid)) governance_fail($error, 409);
                 $threshold = (int) $pdo->query('SELECT required_approvals FROM governance_config WHERE id=1')->fetchColumn();
                 if (officer_eligible_count($pdo,'approve_open') < $threshold)

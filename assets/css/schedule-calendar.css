@@ -1,0 +1,24 @@
+/* Election calendar only; retain the existing form and theme. */
+input[data-schedule-calendar] { cursor:pointer; }
+input[data-schedule-calendar]::-webkit-calendar-picker-indicator { pointer-events:none; }
+#cv-schedule-calendar { width:min(390px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; box-sizing:border-box; margin:auto; padding:18px; color:var(--white,#edf2ff); background:var(--navy2,#122240); border:1px solid var(--border,#34415b); border-radius:14px; font-family:inherit; }
+#cv-schedule-calendar::backdrop { background:#0009; }
+#cv-schedule-calendar header { margin-bottom:14px; }
+#cv-schedule-calendar h2 { margin:0 0 6px; font-size:1rem; line-height:1.4; }
+#cv-schedule-calendar p { font-size:.78rem; line-height:1.5; margin:8px 0; color:var(--muted2,#b4c3d8); }
+#cv-schedule-calendar button, #cv-schedule-calendar select { font:inherit; border:1px solid var(--border,#34415b); border-radius:8px; background:var(--navy,#0b1931); color:var(--white,#edf2ff); min-width:0; min-height:42px; cursor:pointer; padding:6px; box-sizing:border-box; }
+#cv-schedule-calendar button:focus-visible, #cv-schedule-calendar select:focus-visible { outline:2px solid var(--gold,#d6b54e); outline-offset:2px; }
+#cv-schedule-calendar .cv-calendar-month { display:grid; grid-template-columns:42px 1fr 42px; align-items:center; gap:8px; text-align:center; margin-bottom:12px; }
+#cv-schedule-calendar .cv-calendar-month strong { font-size:.9rem; }
+#cv-schedule-calendar .cv-calendar-month button { font-size:1.4rem; }
+#cv-schedule-calendar .cv-calendar-week, #cv-schedule-calendar .cv-calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+#cv-schedule-calendar .cv-calendar-week { text-align:center; font-size:.7rem; color:var(--muted2,#b4c3d8); margin-bottom:6px; }
+#cv-schedule-calendar .cv-calendar-days button { font-size:.85rem; }
+#cv-schedule-calendar .cv-calendar-days button[aria-pressed=true]:not(:disabled), #cv-schedule-calendar [data-action=apply]:not(:disabled) { color:#101b2c; background:var(--gold,#d6b54e); font-weight:700; border-color:var(--gold,#d6b54e); }
+#cv-schedule-calendar button:disabled { background:var(--navy3,#243047); color:var(--muted,#7e8da6); opacity:.45; cursor:not-allowed; border-color:transparent; }
+#cv-schedule-calendar .cv-calendar-time { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:10px; }
+#cv-schedule-calendar .cv-calendar-time label { display:grid; gap:5px; font-size:.78rem; color:var(--muted2,#b4c3d8); }
+#cv-schedule-calendar select { width:100%; }
+#cv-schedule-calendar footer { display:flex; gap:8px; margin-top:16px; }
+#cv-schedule-calendar footer button { flex:1; font-size:.8rem; padding:9px; }
+@media(max-width:360px) { #cv-schedule-calendar { padding:12px; } #cv-schedule-calendar .cv-calendar-days button { min-height:38px; } }

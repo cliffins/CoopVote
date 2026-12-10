@@ -20,3 +20,19 @@
 /* One family for all application text, including generated controls. */
 :root { --cv-font-family: 'DM Sans', sans-serif; }
 html, body, body *, body *::before, body *::after { font-family: var(--cv-font-family) !important; }
+
+/* Text-size controls reuse the existing Themes page and palette. */
+.font-size-panel { min-width:0; }
+.font-size-heading, .font-size-limits { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#cv-font-size-value { font-weight:700; font-variant-numeric:tabular-nums; }
+#cv-font-size { width:100%; min-height:44px; padding:0; border:0; background:transparent; accent-color:var(--gold); cursor:pointer; }
+#cv-font-size:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.font-size-limits { color:var(--muted2); font-size:.75rem; }
+.font-size-preview { font-size:1rem; line-height:1.6; overflow-wrap:anywhere; }
+#cv-font-size-message:empty { display:none; }
+/* Match the original dimensions at 100%, and let fixed navigation text scale. */
+.app .sidebar, .settings-shell .sidebar, .sidebar .nav-item { font-size:.875rem; line-height:1.428571; }
+.sidebar .sidebar-section { font-size:.68rem; line-height:1.286765; }
+.sidebar .logo-text { font-size:1.25rem; line-height:1.3; }
+html[data-cv-font-size]:not([data-cv-font-size="100"]) .sidebar .nav-item { white-space:normal; overflow-wrap:anywhere; }
+@media print { html { font-size:100% !important; } }

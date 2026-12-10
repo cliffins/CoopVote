@@ -117,40 +117,14 @@ function store_member_profile_photo(PDO $pdo, int $memberId, int $userId, string
     }
 }
 
-/** Upload a photo or stream one to an authenticated CoopVote user. */
+/** Existing pictures remain readable; voter self-service uploads are forbidden. */
 function voter_route_profile_photo(array $args = []): never
 {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
         voter_stream_profile_photo((int) ($args[0] ?? 0));
     }
-    require_method('POST');
-    $u = require_voter();
-    if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest') {
-        json_error('Upload your picture from My Profile.', 403);
-    }
-    $file = $_FILES['photo'] ?? null;
-    if (!is_array($file) || !isset($file['error']) || !is_int($file['error'])) {
-        json_error('Choose a JPG, PNG or WebP picture up to 2 MB.', 422);
-    }
-    if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
-        json_error('The picture exceeds the server upload limit. Choose a smaller picture.', 413);
-    }
-    if ($file['error'] !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? null)
-        || !is_uploaded_file($file['tmp_name'])) {
-        json_error('The picture did not upload completely. Choose it again and retry.', 422);
-    }
-    if (empty($u['member_id'])) json_error('Your member record could not be found.', 404);
-    [$bytes, $mime] = profile_photo_details($file['tmp_name']);
-    try {
-        store_member_profile_photo(db(), (int) $u['member_id'], (int) $u['user_id'], $bytes, $mime);
-    } catch (PDOException $e) {
-        if (str_contains(strtolower($e->getMessage()), 'profile_photo')) {
-            json_error('The profile-picture database update has not been installed yet. Ask the administrator to run database/migration_05_profile_photos.sql.', 503);
-        }
-        throw $e;
-    }
-    audit((int) $u['user_id'], 'member.photo_updated', 'member', (int) $u['member_id'], 'Updated own profile picture');
-    json_out(['ok' => true, 'photoUrl' => profile_photo_url(null, (int) $u['member_id'], $mime, date('Y-m-d H:i:s'))]);
+    require_voter();
+    json_error('Your profile picture is managed by the cooperative. Contact the cooperative office for corrections.', 403, ['code' => 'PROFILE_READ_ONLY']);
 }
 
 /** Send image bytes without exposing them inside JSON or public storage. */

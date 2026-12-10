@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 const ADMIN_PAGE_PERMISSIONS=[
-'dashboard.php'=>['view_dashboard'],'voter-management.php'=>['manage_voters'],
+'dashboard.php'=>['view_dashboard'],'precinct-management.php'=>['manage_elections','manage_voters'],'voter-management.php'=>['manage_voters'],
 'candidate-management.php'=>['manage_candidates'],'election-management.php'=>['manage_elections'],
 'officer-management.php'=>['manage_officers'],'election-approvals.php'=>['approve_open','approve_close','approve_release'],
-'ballot-printing.php'=>['print_ballots','approve_print_replacement'],'vote-monitoring.php'=>['view_monitor'],
+'vote-monitoring.php'=>['view_monitor'],
 'results.php'=>['view_results'],'reports.php'=>['view_reports'],'security-logs.php'=>['manage_security'],
 'branding.php'=>['manage_settings'],'themes.php'=>[]];
 function admin_allowed_pages(array $u):array {

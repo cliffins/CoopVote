@@ -10,17 +10,25 @@
   <style>
     @media print { body { display:none !important; } }
     body.cv-private-screen #receipt-list { visibility:hidden; }
+    #receipt-print-dialog { position:fixed; inset:0; margin:auto; width:min(820px,calc(100% - 24px)); height:min(850px,calc(100dvh - 24px)); max-height:calc(100dvh - 24px); padding:0; border:1px solid var(--border); border-radius:14px; background:var(--navy2); color:var(--white); }
+    #receipt-print-dialog[open] { display:flex; flex-direction:column; }
+    #receipt-print-dialog::backdrop { background:#0009; backdrop-filter:blur(3px); }
+    .receipt-print-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border); }
+    .receipt-print-heading h2 { font-size:1rem; margin:0; }
+    #receipt-print-frame { flex:1; width:100%; min-height:0; border:0; background:#edf0f4; }
+    #receipt-print-loading { padding:12px 18px; font-size:.85rem; }
+
   </style>
   <script src="../assets/js/viewport.js?v=20260911-layout1" defer></script>
   <link rel="stylesheet" href="../assets/css/themes.css?v=20260915">
-  <script src="../assets/js/appearance.js?v=20261128-permissions"></script>
+  <script src="../assets/js/appearance.js?v=20261202-precinct"></script>
   <link rel="stylesheet" href="../assets/css/navigation.css?v=20261019-sidebar-first-paint" />
   <script src="../assets/js/navigation.js?v=20261128-permissions"></script>
   <script src="../assets/js/branding.js?v=20261019-sidebar-stable"></script>
   <script src="../assets/js/voter-navigation.js?v=20261019-sidebar-stable"></script>
   <link rel="stylesheet" href="../assets/css/tables.css?v=20260918-scroll-position" />
   <link rel="stylesheet" href="../assets/css/compact-ui.css?v=20261113-clean-logo" />
-  <link rel="stylesheet" href="../assets/css/typography.css?v=20261123-dm-sans" />
+  <link rel="stylesheet" href="../assets/css/typography.css?v=20261130-font-size" />
 </head>
 <body>
   <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
@@ -140,7 +148,7 @@
       
       <main class="content">
         <div class="receipt-intro">
-          <p>View your existing receipt code and printing status. Present the code to the authorized administrator.</p>
+          <p>View your receipt code and print your submitted ballot when its details are available. Printed copies contain your receipt code and choices, without your name or member ID.</p>
           <button type="button" class="receipt-button" id="refresh-receipts">Refresh</button>
         </div>
         <p class="receipt-status" id="receipt-status" role="status">Loading your receipts…</p>
@@ -148,7 +156,12 @@
       </main>
     </div>
   </div>
-  <script src="../assets/js/app.js?v=20261128-permissions"></script>
-  <script src="../assets/js/receipts.js?v=20261129-status-only"></script>
+  <dialog id="receipt-print-dialog" aria-labelledby="receipt-print-title">
+    <div class="receipt-print-heading"><h2 id="receipt-print-title">Print my ballot</h2><button type="button" class="receipt-button" id="close-receipt-print" autofocus>Close</button></div>
+    <p id="receipt-print-loading" role="status">Loading ballot…</p>
+    <iframe id="receipt-print-frame" title="Ballot print form" referrerpolicy="no-referrer" src="about:blank"></iframe>
+  </dialog>
+  <script src="../assets/js/app.js?v=20261202-precinct"></script>
+  <script src="../assets/js/receipts.js?v=20261201-remove-admin-print"></script>
 </body>
 </html>

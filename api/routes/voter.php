@@ -3,7 +3,7 @@
  * CoopVote — member-facing routes
  *   GET voter/dashboard   GET voter/election    GET voter/candidates
  *   GET voter/ballot      POST voter/vote       GET voter/results  GET voter/receipts
- *   GET|PUT voter/profile POST voter/change-password
+ *   GET voter/profile     POST voter/change-password
  */
 
 declare(strict_types=1);
@@ -14,6 +14,8 @@ require_once __DIR__ . '/../../includes/candidate-photo.php';
 require_once __DIR__ . '/../../includes/candidate-display.php';
 require_once __DIR__ . '/../../includes/vote-integrity.php';
 require_once __DIR__ . '/../../includes/ballot-privacy.php';
+require_once __DIR__ . '/../../includes/voter-ballot-copy.php';
+require_once __DIR__ . '/../../includes/precincts.php';
 
 function handle_voter(array $args): never
 {
@@ -25,6 +27,8 @@ function handle_voter(array $args): never
         'election'        => voter_route_election(),
         'candidates'      => voter_route_candidates(),
         'ballot'          => voter_route_ballot(),
+        'kiosk-activity' => voter_kiosk_activity(),
+        'precinct-status' => voter_precinct_status(),
         'vote'            => voter_route_vote(),
         'results'         => voter_route_results(),
         'receipts'        => voter_route_receipts(),
@@ -531,6 +535,8 @@ function voter_route_ballot(): never
 
     $eid = (int) $election['election_id'];
 
+    $precinct = precinct_assert(db(), $eid, (int)$u['user_id']);
+
     /* Issue the ballot record on first visit (idempotent). */
     db()->prepare(
         'INSERT IGNORE INTO ballots (election_id, user_id, has_voted, issued_at) VALUES (?,?,0,NULL)'
@@ -545,6 +551,7 @@ function voter_route_ballot(): never
             'endDate'   => fmt_datetime($election['end_datetime']),
             'active'    => true,
         ],
+        'precinct' => $precinct,
         'positions' => vt_grouped_positions($eid),
     ]);
 }
@@ -632,8 +639,6 @@ function voter_route_vote(): never
     }
 
     $receipt = generate_receipt();
-    require_once BASE_PATH . '/includes/ballot-printing.php';
-    $printingAvailable = false;
     $paperChoices = [];
     foreach ($answered as $positionId => $_) {
         $paperChoices[] = ['position' => $positions[$positionId]['position_name'],
@@ -655,9 +660,10 @@ function voter_route_vote(): never
      * leave the retry loop with nothing to decide.
      */
     $claimed = db_transaction(static function (PDO $pdo) use (
-        $electionId, $userId, $receipt, $clean, $paper, &$printingAvailable
+        $electionId, $userId, $receipt, $clean, $paper
     ): bool {
         $integrityState = integrity_lock_live_election($pdo, $electionId);
+        precinct_assert($pdo, $electionId, $userId);
         /*
          * Claim the ballot first. The UNIQUE (user_id, election_id) key plus
          * this conditional UPDATE make double voting impossible even if two
@@ -669,10 +675,10 @@ function voter_route_vote(): never
 
         $claim = $pdo->prepare(
             'UPDATE ballots
-                SET has_voted = 1, receipt_code = ?, voted_at = NULL, ip_address = NULL, user_agent = NULL, issued_at = NULL
+                SET has_voted = 1, receipt_code = ?, voter_copy = ?, voted_at = NULL, ip_address = NULL, user_agent = NULL, issued_at = NULL
               WHERE user_id = ? AND election_id = ? AND has_voted = 0'
         );
-        $claim->execute([$receipt, $userId, $electionId]);
+        $claim->execute([$receipt, voter_copy_seal($userId, $electionId, $receipt, $paper['choices']), $userId, $electionId]);
 
         if ($claim->rowCount() === 0) {
             return false;
@@ -683,7 +689,6 @@ function voter_route_vote(): never
          * A trusted server is still required: live transaction inspection can correlate writes.
          */
         integrity_insert_selections($pdo, $electionId, $clean, $integrityState);
-        $printingAvailable = bp_enqueue($pdo, $electionId, $paper, $receipt);
 
         return true;
     });
@@ -714,7 +719,6 @@ function voter_route_vote(): never
         [
             'ok'          => true,
             'receiptCode' => $receipt,
-            'printingAvailable' => $printingAvailable,
             'castAt'      => $castAt,
             'selections'  => $count,
             'abstentions' => count($answered) - $count,
@@ -735,12 +739,10 @@ function voter_route_receipts(): never
 {
     require_method('GET');
     $u = require_voter();
-    require_once BASE_PATH.'/includes/ballot-printing.php';
     header('Cache-Control: no-store, private');
     // Select only this account's receipts; never join anonymous vote choices.
-    // A consistent read snapshot avoids false audit failures during a print-state transition.
     $receipts=db_transaction(static function(PDO $pdo)use($u):array {
-        $stmt=$pdo->prepare('SELECT b.ballot_id,b.receipt_code,e.election_id,e.title,e.status,e.results_released_at
+        $stmt=$pdo->prepare('SELECT b.ballot_id,b.receipt_code,(b.voter_copy IS NOT NULL) AS browser_print_available,e.election_id,e.title,e.status,e.results_released_at
             FROM ballots b JOIN elections e ON e.election_id=b.election_id
             WHERE b.user_id=? AND b.has_voted=1 ORDER BY b.voted_at DESC,b.ballot_id DESC');
         $stmt->execute([(int)$u['user_id']]);$receipts=[];
@@ -750,7 +752,7 @@ function voter_route_receipts(): never
                 'electionTitle'=>$row['title'], 'receiptCode'=>$row['receipt_code'],
                 'castAt'=>'Recorded (time withheld for voter privacy)',
                 'published'=>$row['status']==='published'&&!empty($row['results_released_at']),
-                'printing'=>bp_receipt_status($pdo,(int)$row['election_id'],$row['receipt_code']),
+                'browserPrintAvailable'=>(bool)$row['browser_print_available'],
             ];
         }
         return $receipts;
@@ -851,15 +853,13 @@ function voter_route_results(): never
 }
 
 /* ═══════════════════════════════════════════════════════════
-   GET | PUT voter/profile
+   GET voter/profile (personal details are managed by authorized administrators)
    ═══════════════════════════════════════════════════════════ */
 function voter_route_profile(): never
 {
-    require_method('GET', 'PUT', 'POST');
     $u = require_voter();
-
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
-        $u = voter_update_profile($u);
+        json_error('Your personal details are read-only. Contact the cooperative office for corrections.', 403, ['code' => 'PROFILE_READ_ONLY']);
     }
 
     /* The nav badge and the voting-status card on this page both speak of
@@ -890,61 +890,6 @@ function voter_route_profile(): never
                one to invite a vote on. */
             'live'   => is_election_live($election),
         ] : null,
-    ]);
-}
-
-function voter_update_profile(array $u): array
-{
-    $first   = input_str('first');
-    $last    = input_str('last');
-    $email   = strtolower(input_str('email'));
-    $address = input_str('address');
-    $dob     = input_str('dob');
-
-    $errors = person_fields_errors($first, $last);
-    if ($error = birth_date_error($dob)) $errors['dob'] = $error;
-    if ($dob === '') $errors['dob'] = 'Date of birth is required.';
-    if ($address === '') $errors['address'] = 'Home address is required.';
-    if ($first === '') $errors['first'] = 'First name is required.';
-    if ($last === '')  $errors['last']  = 'Last name is required.';
-    if ($email === '') $errors['email'] = 'Email address is required.';
-    elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Enter a valid email address.';
-
-    if ($errors) {
-        json_error('Please correct the highlighted fields.', 422, ['fields' => $errors]);
-    }
-
-    /* The email address must stay unique across users. */
-    $s = db()->prepare('SELECT 1 FROM users WHERE email = ? AND user_id <> ? LIMIT 1');
-    $s->execute([$email, (int) $u['user_id']]);
-    if ($s->fetchColumn()) {
-        json_error('That email address is already in use.', 409, ['fields' => ['email' => 'Already in use.']]);
-    }
-
-    db()->prepare('UPDATE users SET email = ? WHERE user_id = ?')
-        ->execute([$email, (int) $u['user_id']]);
-
-    // Phone is no longer editable here; leave the stored contact number intact.
-    db()->prepare(
-        'UPDATE members
-            SET full_name = ?, address = ?, date_of_birth = ?
-          WHERE user_id = ?'
-    )->execute([
-        trim($first . ' ' . $last),
-        $address !== '' ? $address : null,
-        $dob !== '' ? $dob : null,
-        (int) $u['user_id'],
-    ]);
-
-    audit((int) $u['user_id'], 'member.profile_updated', 'user', (int) $u['user_id'], 'Updated own profile');
-
-    /* current_user() is cached for this request; return the saved values
-       so the response does not reset the form to the old profile. */
-    return array_replace($u, [
-        'full_name' => trim($first . ' ' . $last),
-        'email' => $email,
-        'address' => $address !== '' ? $address : null,
-        'date_of_birth' => $dob !== '' ? $dob : null,
     ]);
 }
 
@@ -988,4 +933,16 @@ function voter_route_change_password(): never
     audit((int) $u['user_id'], 'auth.password_changed', 'user', (int) $u['user_id'], 'Password changed');
 
     json_out(['ok' => true, 'message' => 'Password updated successfully.']);
+}
+
+/** Explicit user activity only; background polling never extends kiosk sessions. */
+function voter_kiosk_activity(): never {
+ require_method('POST');require_json_request();require_voter();
+ if(isset($_SESSION['precinct_activity']))$_SESSION['precinct_activity']=time();
+ json_out(['ok'=>true,'expiresAt'=>isset($_SESSION['precinct_activity'])?$_SESSION['precinct_activity']+180:null]);
+}
+
+function voter_precinct_status(): never {
+ require_method('GET');$u=require_voter();$e=vt_selected_election();
+ json_out($e?precinct_check(db(),(int)$e['election_id'],(int)$u['user_id']):['required'=>false,'allowed'=>true]);
 }

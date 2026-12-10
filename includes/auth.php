@@ -11,6 +11,7 @@ require_once __DIR__ . '/officer-responsibilities.php';
 require_once __DIR__ . '/audit-description.php';
 require_once __DIR__ . '/session-storage.php';
 require_once __DIR__ . '/ip-address.php';
+require_once __DIR__ . '/precincts.php';
 
 const MAX_FAILED_ATTEMPTS = 5;
 
@@ -66,6 +67,7 @@ function current_user(): ?array
 {
     auth_boot();
 
+    if (isset($_SESSION['precinct_activity']) && time() - (int)$_SESSION['precinct_activity'] >= 180) { auth_logout(); return null; }
     $uid = $_SESSION['user_id'] ?? null;
     if (!$uid) {
         return null;
@@ -458,6 +460,8 @@ function auth_attempt(string $identifier, string $password): array
     $_SESSION['user_id']    = (int) $user['user_id'];
     $_SESSION['role_slug']  = $user['role_slug'];
     $_SESSION['last_allowed_page'] = role_home($user['role_slug'],$user);
+    unset($_SESSION['precinct_activity']);
+    if ($user['role_slug']==='voter' && precinct_device($pdo)) $_SESSION['precinct_activity']=time();
     $_SESSION['login_time'] = time();
     $_SESSION['auth_version'] = (int)($user['auth_version'] ?? 0);
     persist_login_session();

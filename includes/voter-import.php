@@ -2,7 +2,9 @@
 /** Session-bound CSV preview and atomic voter creation; no live records change at preview. */
 declare(strict_types=1);
 
-const VOTER_IMPORT_HEADERS = ['memberId', 'first', 'last', 'email', 'address', 'dob', 'username'];
+require_once __DIR__ . '/address-directory.php';
+
+const VOTER_IMPORT_HEADERS = ['memberId', 'first', 'last', 'email', 'province', 'city', 'barangay', 'street', 'dob', 'username'];
 const VOTER_IMPORT_LIMIT = 100;
 
 /** Parse Excel's CSV UTF-8 export, including quoted commas and multiline addresses. */
@@ -50,21 +52,55 @@ function voter_import_birth_date(string $value): string
     return $value;
 }
 
+/** Match names only within the selected parent; never guess a similarly named place. */
+function voter_import_place_code(array $places, string $value): string
+{
+    $key = mb_strtolower(trim_form_text($value), 'UTF-8');
+    if ($key === '') return '';
+    $matches = [];
+    foreach ($places as $code => $place) {
+        $name = is_array($place) ? $place['name'] : $place;
+        if (mb_strtolower(trim_form_text($name), 'UTF-8') === $key) $matches[] = (string)$code;
+    }
+    return count($matches) === 1 ? $matches[0] : '';
+}
+
+/** Use the same directory, hierarchy and street rules as the Add Voter dropdowns. */
+function voter_import_address(array $data): array
+{
+    $directory = voter_address_directory();
+    $province = voter_import_place_code($directory, $data['province']);
+    $cities = $directory[$province]['cities'] ?? [];
+    $city = voter_import_place_code($cities, $data['city']);
+    $barangay = voter_import_place_code($cities[$city]['barangays'] ?? [], $data['barangay']);
+    [$address, $errors] = voter_selected_address([
+        'province'=>$province, 'city'=>$city, 'barangay'=>$barangay, 'street'=>$data['street'],
+    ]);
+    $labels = [
+        'province'=>'Enter a province / area from the Excel Address Guide.',
+        'city'=>'Enter a city / municipality belonging to that province / area.',
+        'barangay'=>'Enter a barangay belonging to that city / municipality.',
+    ];
+    foreach ($labels as $field=>$message) if (isset($errors['address.'.$field])) $errors['address.'.$field] = $message;
+    return [$address, $errors];
+}
+
 /** Reuse the single-voter field rules and detect duplicates before committing. */
 function voter_import_validate(array $rows): array
 {
     $seen = [];
     foreach ($rows as $i => &$row) {
         $row['data']['dob'] = voter_import_birth_date($row['data']['dob']);
+        [$row['data']['address'], $addressErrors] = voter_import_address($row['data']);
         $d = $row['data'];
         $row['errors'] = array_intersect_key($row['errors'], ['csv' => true]);
         $row['errors'] += person_fields_errors($d['first'], $d['last']);
-        foreach (['email','address','dob'] as $field) {
+        $row['errors'] += $addressErrors;
+        foreach (['email','dob'] as $field) {
             if ($d[$field] === '') $row['errors'][$field] = ucfirst($field) . ' is required.';
         }
         if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL) || strlen($d['email']) > 100) $row['errors']['email'] = 'Enter a valid email address (up to 100 characters).';
         if ($error = voter_registration_birth_date_error($d['dob'])) $row['errors']['dob'] = $error . ' Use YYYY-MM-DD or DD/MM/YYYY (day/month/year).';
-        if (mb_strlen($d['address']) > 255) $row['errors']['address'] = 'Use at most 255 characters for the address.';
         if (mb_strlen($d['memberId']) > 30) $row['errors']['memberId'] = 'Use at most 30 characters for the member ID.';
         if ($d['username'] !== '' && !preg_match('/^[a-zA-Z0-9._-]{3,50}$/D', $d['username'])) $row['errors']['username'] = 'Use 3–50 letters, numbers, dots, underscores or hyphens.';
         foreach (['email','memberId','username'] as $field) {
@@ -121,7 +157,7 @@ function admin_voter_import(string $action): never
         csv_out('coopvote-voter-template.csv', VOTER_IMPORT_HEADERS, []);
     }
     // Require a fresh preview after the CSV format changes; retain completed downloads.
-    if (isset($_SESSION['voter_import']['rows']) && ($_SESSION['voter_import']['format'] ?? null) !== 2) unset($_SESSION['voter_import']);
+    if (isset($_SESSION['voter_import']['rows']) && ($_SESSION['voter_import']['format'] ?? null) !== 3) unset($_SESSION['voter_import']);
     if (isset($_SESSION['voter_import']) && $_SESSION['voter_import']['expires'] < time()) unset($_SESSION['voter_import']);
     if ($action === 'status') {
         require_method('GET');
@@ -150,7 +186,7 @@ function admin_voter_import(string $action): never
         if (isset($_SESSION['voter_import']['created'])) json_error('Finish the previous import before uploading another file.',409);
         try { $rows = voter_import_validate(voter_import_parse(input_str('csv'))); }
         catch (InvalidArgumentException $e) { json_error($e->getMessage(),422); }
-        $batch = ['token'=>bin2hex(random_bytes(24)), 'rows'=>$rows, 'format'=>2, 'expires'=>time()+1800];
+        $batch = ['token'=>bin2hex(random_bytes(24)), 'rows'=>$rows, 'format'=>3, 'expires'=>time()+1800];
         $_SESSION['voter_import'] = $batch;
         json_out(voter_import_public($batch));
     }

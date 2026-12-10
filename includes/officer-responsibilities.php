@@ -14,8 +14,6 @@ const OFFICER_RESPONSIBILITIES = [
     'approve_close' => 'Request, approve and execute early closing',
     'approve_release' => 'Request, approve and publish results',
     'manage_security' => 'Manage security and database backups',
-    'print_ballots' => 'Authorize anonymous ballot printing and reconcile paper ballots',
-    'approve_print_replacement' => 'Approve inspected replacement ballots with another officer',
     'manage_settings' => 'Manage cooperative settings',
 ];
 function officer_permissions(array $user): array

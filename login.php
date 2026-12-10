@@ -787,7 +787,7 @@ $loginDefaultIcon = '<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z
   <link rel="stylesheet" href="assets/css/responsive.css?v=20261019-mobile-layout" />
   <script src="assets/js/viewport.js?v=20260911-layout1" defer></script>
   <link rel="stylesheet" href="assets/css/themes.css?v=20260915">
-  <script src="assets/js/appearance.js?v=20261128-permissions"></script>
+  <script src="assets/js/appearance.js?v=20261202-precinct"></script>
   <script>
     if (new URLSearchParams(location.search).has('bye')) {
       document.documentElement.classList.add('cv-logout-arrival');
@@ -803,7 +803,7 @@ $loginDefaultIcon = '<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z
     }
   </style>
   <link rel="stylesheet" href="assets/css/compact-ui.css?v=20261113-clean-logo" />
-  <link rel="stylesheet" href="assets/css/typography.css?v=20261123-dm-sans" />
+  <link rel="stylesheet" href="assets/css/typography.css?v=20261130-font-size" />
 </head>
 
 <body class="auth-page">
@@ -950,7 +950,7 @@ $loginDefaultIcon = '<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z
        script down with it. -->
   <script src="assets/js/login-background-loader.js?v=20261019-fallback" defer></script>
   <script src="assets/js/validation.js?v=20260911-required2"></script>
-  <script src="assets/js/app.js?v=20261128-permissions"></script>
+  <script src="assets/js/app.js?v=20261202-precinct"></script>
   <script>
     // Form behavior is independent of the decorative background.
     function togglePassword() {

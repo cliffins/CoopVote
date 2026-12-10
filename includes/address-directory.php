@@ -60,3 +60,28 @@ function voter_selected_address(mixed $selection): array
     if ($errors) return ['', $errors];
     return [implode(', ', [$fields['street'], $barangay, $city['name'], $province['name']]), []];
 }
+
+/** Recover only one exact canonical address, including place/street names containing commas. */
+function voter_existing_address_selection(string $address): ?array
+{
+    $matches = [];
+    foreach (voter_address_directory() as $provinceCode => $province) {
+        $suffix = ', ' . $province['name'];
+        if (!str_ends_with($address, $suffix)) continue;
+        $withoutProvince = substr($address, 0, -strlen($suffix));
+        foreach ($province['cities'] as $cityCode => $city) {
+            $suffix = ', ' . $city['name'];
+            if (!str_ends_with($withoutProvince, $suffix)) continue;
+            $withoutCity = substr($withoutProvince, 0, -strlen($suffix));
+            foreach ($city['barangays'] as $barangayCode => $barangay) {
+                $suffix = ', ' . $barangay;
+                if (!str_ends_with($withoutCity, $suffix)) continue;
+                $selection = ['province'=>(string)$provinceCode, 'city'=>(string)$cityCode,
+                    'barangay'=>(string)$barangayCode, 'street'=>substr($withoutCity, 0, -strlen($suffix))];
+                [$canonical, $errors] = voter_selected_address($selection);
+                if (!$errors && $canonical === $address) $matches[] = $selection;
+            }
+        }
+    }
+    return count($matches) === 1 ? $matches[0] : null;
+}

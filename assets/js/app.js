@@ -430,6 +430,12 @@
         return new Promise(() => {});     // stop the page rendering
       }
       window.CoopVote.user = user;
+      if (user.role==='member') {
+        window.CoopVoteKioskExpiry=data.kioskExpiresAt;
+        if(!document.getElementById('precinct-session-script')){
+          const script=document.createElement('script');script.id='precinct-session-script';script.src=ROOT+'assets/js/precinct-session.js?v=20261202-precinct';document.head.append(script);
+        }
+      }
       rememberAllowedPage();
       if (window.CoopVoteNavigation) window.CoopVoteNavigation.remember(user);
       window.CoopVote.coop = data.coop || {};

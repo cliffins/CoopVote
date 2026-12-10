@@ -9,8 +9,8 @@ function allowed_page_destination(string $candidate, string $role): ?string
         || isset($parts['user']) || isset($parts['port'])) return null;
     $path = preg_replace('/\.html$/D', '.php', $parts['path'] ?? '');
     $pages = $role === 'admin'
-        ? ['ballot-printing', 'dashboard', 'candidate-management', 'election-management', 'reports', 'results', 'security-logs', 'vote-monitoring', 'voter-management', 'themes', 'branding', 'officer-management', 'election-approvals']
-        : ($role === 'voter' ? ['dashboard', 'ballot', 'candidates', 'election', 'profile', 'receipts', 'results', 'themes'] : []);
+        ? ['precinct-management', 'dashboard', 'candidate-management', 'election-management', 'reports', 'results', 'security-logs', 'vote-monitoring', 'voter-management', 'themes', 'branding', 'officer-management', 'election-approvals']
+        : ($role === 'voter' ? ['precinct-management', 'dashboard', 'ballot', 'candidates', 'election', 'profile', 'receipts', 'results', 'themes'] : []);
     if ($pages === []) return null;
     if ($path !== 'management.php' && !in_array($path, array_map(static fn($name) => $role . '/' . $name . '.php', $pages), true)) return null;
     $isManagement = $path === 'management.php';

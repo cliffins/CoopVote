@@ -1665,13 +1665,14 @@
       .position-table-scroll { padding: 0 8px 12px; }
       .position-table th, .position-table td { padding: 10px 5px; }
       .position-table td .btn { padding: 7px 9px; font-size: .75rem; }
-      #election-modal .modal-foot { flex-wrap: wrap; }
+      #election-modal .modal-foot { flex-wrap: wrap; width:100%; box-sizing:border-box; }
+      #election-modal .modal-foot .btn { flex:1 1 140px; min-width:120px; }
     }
   </style>
   <link rel="stylesheet" href="../assets/css/responsive.css?v=20261019-mobile-layout" />
   <script src="../assets/js/viewport.js?v=20260911-layout1" defer></script>
   <link rel="stylesheet" href="../assets/css/themes.css?v=20260915">
-  <script src="../assets/js/appearance.js?v=20261128-permissions"></script>
+  <script src="../assets/js/appearance.js?v=20261202-precinct"></script>
   <link rel="stylesheet" href="../assets/css/navigation.css?v=20261019-sidebar-first-paint" />
   <script src="../assets/js/navigation.js?v=20261128-permissions"></script>
   <script src="../assets/js/branding.js?v=20261019-sidebar-stable"></script>
@@ -1684,7 +1685,7 @@
   <link rel="stylesheet" href="../assets/css/responsive-tables.css?v=20261112-reference-layout" />
   <script src="../assets/js/responsive-tables.js?v=20261112-table-layout" defer></script>
   <link rel="stylesheet" href="../assets/css/compact-ui.css?v=20261113-clean-logo" />
-  <link rel="stylesheet" href="../assets/css/typography.css?v=20261123-dm-sans" />
+  <link rel="stylesheet" href="../assets/css/typography.css?v=20261130-font-size" />
 </head>
 
 <body class="election-management-page">
@@ -1728,7 +1729,7 @@
             <h3 id="election-schedule-heading">Voting schedule</h3>
             <div class="election-year" title="Calculated from the start date."><label for="f-year">Year</label><output id="f-year"><?= date('Y') ?></output></div>
           </div>
-          <p class="election-section-note" id="election-schedule-hint">Philippine time (UTC+8). Choose a future start date and time. The year follows the start date.</p>
+          <p class="election-section-note" id="election-schedule-hint">Philippine time (UTC+8). Choose a future start time and an end date on the following day or later. The year follows the start date.</p>
         <div class="form-row election-schedule-row">
           <div class="field"><label for="f-start">Start Date &amp; Time</label><input type="datetime-local" id="f-start" required oninput="document.getElementById('f-year').value = this.value.slice(0, 4)" aria-describedby="election-schedule-hint f-start-error" /><p id="f-start-error" class="election-field-error" aria-live="polite" hidden></p></div>
           <div class="field"><label for="f-end">End Date &amp; Time</label><input type="datetime-local" id="f-end" required aria-describedby="election-schedule-hint f-end-error" /><p id="f-end-error" class="election-field-error" aria-live="polite" hidden></p></div>
@@ -2128,7 +2129,10 @@
   </div>
 
   <script src="../assets/js/validation.js?v=20261113-position-letters"></script>
-  <script src="../assets/js/app.js?v=20261128-permissions"></script>
+  <script src="../assets/js/election-schedule.js?v=20261210-ampm"></script>
+  <link rel="stylesheet" href="../assets/css/schedule-calendar.css?v=20261210-ampm">
+  <script src="../assets/js/schedule-calendar.js?v=20261210-ampm"></script>
+  <script src="../assets/js/app.js?v=20261202-precinct"></script>
   <script>
     /* ─────────────────────────────────────────
        STATE
@@ -2437,7 +2441,7 @@
       const yr = document.getElementById('f-year'); if (yr) yr.value = new Date().getFullYear();
       setElectionFormStatus('Draft');
       ['f-start', 'f-end'].forEach(id => document.getElementById(id).disabled = false);
-      document.getElementById('election-schedule-hint').textContent = 'Philippine time (UTC+8). Choose a future start date and time. The year follows the start date.';
+      document.getElementById('election-schedule-hint').textContent = 'Philippine time (UTC+8). Choose a future start time and an end date on the following day or later. The year follows the start date.';
       document.getElementById('edit-id').value = '';
       document.getElementById('election-save').disabled = false;
       document.getElementById('election-edit-note').style.display = 'none';
@@ -2451,6 +2455,7 @@
       clearForm();
       validateElectionStart();
       updateElectionEndMinimum();
+      syncElectionScheduleControls();
       openModal('election-modal');
     }
 
@@ -2482,11 +2487,13 @@
         setElectionFormStatus(e.status || 'Draft');
         ['f-start', 'f-end'].forEach(id => document.getElementById(id).disabled = !e.canReschedule);
         document.getElementById('election-schedule-hint').textContent = e.canReschedule
-          ? 'Philippine time (UTC+8). Changing dates returns this election to Draft and requires fresh approval.'
+          ? 'Philippine time (UTC+8). End date must be on the following day or later. Changing dates returns this election to Draft and requires fresh approval.'
           : 'Voting has already opened. The schedule is locked; use the election controls to close voting.';
       }
+      validateElectionStart();
       updateElectionEndMinimum();
       showElectionStep(1);
+      syncElectionScheduleControls();
       openModal('election-modal');
     }
 
@@ -2526,13 +2533,13 @@
     function validateElectionStart() {
       const start = document.getElementById('f-start');
       start.setCustomValidity('');
-      if (document.getElementById('edit-id').value) {
+      if (start.disabled) {
         start.removeAttribute('min');
         return true;
       }
       // datetime-local contains Philippine wall time, regardless of the device timezone.
       const now = Date.now();
-      start.min = new Date((Math.floor(now / 60000) + 1) * 60000 + 8 * 3600000).toISOString().slice(0, 16);
+      start.min = CoopVoteSchedule.future();
       if (!start.value) return true; // Required-field validation handles an empty value.
       const timestamp = Date.parse(start.value + '+08:00');
       if (!Number.isFinite(timestamp) || timestamp <= now) {
@@ -2545,13 +2552,19 @@
       const start = document.getElementById('f-start');
       const end = document.getElementById('f-end');
       if (end.disabled) { end.removeAttribute('min'); return; }
-      const startTime = start.value ? Date.parse(start.value + '+08:00') : NaN;
-      // New schedules must be future-dated. Existing schedules keep their edit rules.
-      const minimumBase = document.getElementById('edit-id').value
-        ? startTime : Math.max(Date.now(), Number.isFinite(startTime) ? startTime : 0);
-      if (!Number.isFinite(minimumBase)) { end.removeAttribute('min'); return; }
-      end.min = new Date((Math.floor(minimumBase / 60000) + 1) * 60000 + 8 * 3600000).toISOString().slice(0, 16);
+      CoopVoteSchedule.validateEnd(end, start.value);
     }
+    function syncElectionScheduleControls() {
+      validateElectionStart();
+      updateElectionEndMinimum();
+      // Let the user click to see actionable validation messages. Submission
+      // still passes validateElectionDetails() and server-side validation.
+      document.getElementById('election-next').disabled = electionSaving;
+      document.getElementById('election-save').disabled = electionSaving;
+    }
+    document.addEventListener('cv:schedule-clock', () => {
+      if (document.getElementById('election-modal').classList.contains('show')) syncElectionScheduleControls();
+    });
     let electionValidationShown = false;
     function setElectionFieldError(id, message) {
       const field = document.getElementById(id);
@@ -2570,12 +2583,7 @@
       updateElectionEndMinimum();
       const start = document.getElementById('f-start');
       const end = document.getElementById('f-end');
-      if (!end.disabled && !document.getElementById('edit-id').value && end.value && Date.parse(end.value + '+08:00') <= Date.now()) {
-        end.setCustomValidity('Choose a future end date and time (Philippine time).');
-      }
-      if (!end.disabled && start.value && end.value && end.value <= start.value) {
-        end.setCustomValidity('Choose an end date and time after the start date and time.');
-      }
+      if (!end.disabled) CoopVoteSchedule.validateEnd(end, start.value);
       const requiredMessages = {
         'f-title': 'Enter an election title.',
         'f-start': 'Choose a start date and time.',
@@ -2599,8 +2607,10 @@
       return !firstInvalid;
     }
     ['input', 'change', 'focusin'].forEach(type => document.getElementById('election-details-step').addEventListener(type, event => {
+      validateElectionStart();
       updateElectionEndMinimum();
       if (event.type !== 'focusin' && electionValidationShown) validateElectionDetails(false);
+      syncElectionScheduleControls();
     }));
     function showElectionServerErrors(fields = {}) {
       const ids = { title: 'f-title', description: 'f-desc', startDate: 'f-start', endDate: 'f-end' };
@@ -2635,7 +2645,7 @@
     }
     function updateElectionReview() {
       const positions = chosenPositions();
-      const rows = [['Election',document.getElementById('f-title').value],['Starts (Philippine time)',document.getElementById('f-start').value.replace('T',' ')],['Ends (Philippine time)',document.getElementById('f-end').value.replace('T',' ')],['Positions',positions.length ? positions.join(', ') : 'Select at least one position.'],['Saved status','Draft — approval is required before voting opens.']];
+      const rows = [['Election',document.getElementById('f-title').value],['Starts (Philippine time)',CoopVoteSchedule.format(document.getElementById('f-start').value)],['Ends (Philippine time)',CoopVoteSchedule.format(document.getElementById('f-end').value)],['Positions',positions.length ? positions.join(', ') : 'Select at least one position.'],['Saved status','Draft — approval is required before voting opens.']];
       document.getElementById('election-review').innerHTML = rows.map(([label,value]) => `<p><strong>${esc(label)}:</strong> ${esc(value)}</p>`).join('');
     }
 
@@ -2687,7 +2697,7 @@
           electionSaving = false;
           if (!showElectionServerErrors(err.fields)) showToast(err.message || 'Could not save this election.', 'error');
         })
-        .finally(() => { electionSaving = false; document.getElementById('election-save').disabled = false; });
+        .finally(() => { electionSaving = false; syncElectionScheduleControls(); });
     }
 
     /* ─────────────────────────────────────────
@@ -2801,21 +2811,24 @@
       reopenTarget = id;
       document.getElementById('reopen-election-name').textContent = election.title;
       document.getElementById('reopen-end').value = election.approvedEnd || '';
-      const future = new Date(Date.now() + 60000);
-      future.setMinutes(future.getMinutes() - future.getTimezoneOffset());
-      document.getElementById('reopen-end').min = future.toISOString().slice(0, 16);
+      CoopVoteSchedule.validateEnd(document.getElementById('reopen-end'), election.startISO);
       document.getElementById('reopen-error').textContent = '';
       openModal('reopen-modal');
       document.getElementById('reopen-end').focus();
     }
 
+    ['input','focus'].forEach(type=>document.getElementById('reopen-end').addEventListener(type,()=>{
+      CoopVoteSchedule.validateEnd(document.getElementById('reopen-end'), allElections.find(e=>e.id===reopenTarget)?.startISO);
+    }));
+
     async function confirmReopen() {
       if (reopening || !reopenTarget) return;
       const endDate = document.getElementById('reopen-end').value;
       const error = document.getElementById('reopen-error');
-      if (!endDate || !Number.isFinite(Date.parse(endDate)) || Date.parse(endDate) <= Date.now()) {
-        error.textContent = 'Choose a new closing date and time in the future.';
-        document.getElementById('reopen-end').focus();
+      const endInput=document.getElementById('reopen-end');
+      if (!CoopVoteSchedule.validateEnd(endInput, allElections.find(e=>e.id===reopenTarget)?.startISO)) {
+        error.textContent = endInput.validationMessage || 'Choose a valid future closing date.';
+        endInput.focus();
         return;
       }
       if (!CoopVoteValidation.validate('#reopen-modal')) return;

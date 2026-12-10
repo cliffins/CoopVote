@@ -1,0 +1,44 @@
+*{box-sizing:border-box}
+body{margin:0;background:#edf0f4;color:#17233a;font:16px/1.5 'DM Sans',sans-serif}
+.print-tools{max-width:760px;margin:24px auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.print-tools p{flex-basis:100%;font-size:12px;line-height:1.6;color:#526076;margin:0}
+a{color:#1d4673;text-underline-offset:3px}
+button{font:inherit;font-weight:600;cursor:pointer;padding:10px 22px;border:0;border-radius:8px;background:#142747;color:white}
+button:hover{background:#243e63}
+button:focus-visible,a:focus-visible{outline:3px solid #a47c22;outline-offset:4px}
+.paper,.print-error{max-width:720px;margin:0 auto 30px;padding:38px 44px;background:white;border:1px solid #d4dbe5;border-radius:4px;box-shadow:0 6px 24px #17233a0a}
+.ballot-header{text-align:center;padding-bottom:24px;border-bottom:2px solid #223651;break-inside:avoid}
+.ballot-brand{margin:0 0 3px;font-size:24px;font-weight:800;letter-spacing:-.7px}
+.ballot-eyebrow{margin:0;color:#677183;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:2px}
+.paper h1{font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.6px;margin:20px 0 8px}
+.ballot-subtitle{margin:0;font-size:13px;color:#526076}
+.receipt{text-align:center;margin:24px 0 28px;padding:16px;border:1px solid #bac4d1;border-radius:4px;break-inside:avoid}
+.receipt>span{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#526076}
+.receipt strong{display:block;margin:5px 0;font-size:22px;font-weight:700;letter-spacing:1.5px;overflow-wrap:anywhere}
+.receipt p{margin:0;font-size:11px;color:#677183}
+.selections-heading{padding-bottom:12px;border-bottom:1px solid #9caabc;break-after:avoid}
+.selections-heading h2{margin:0;font-size:14px;font-weight:700}
+.selections-heading>span{font-size:11px;color:#677183}
+.choice{padding:18px 0;border-bottom:1px solid #d4dbe5;break-inside:avoid;page-break-inside:avoid}
+.choice h3{font-size:12px;font-weight:600;color:#526076;margin:0 0 8px;overflow-wrap:anywhere}
+.choice p{margin:0;display:flex;align-items:flex-start;gap:12px;font-size:17px;font-weight:600;line-height:1.5}
+.choice p>span:last-child{min-width:0;overflow-wrap:anywhere}
+.selection-mark{position:relative;flex:0 0 18px;height:18px;border:1.5px solid currentColor;border-radius:3px;margin-top:4px}
+.selection-mark:after{content:'';position:absolute;left:5px;top:2px;width:5px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ballot-footer{margin-top:26px;text-align:center;color:#677183;font-size:10px;line-height:1.6;break-inside:avoid}
+.ballot-footer p{margin:0}.ballot-footer p:first-child{font-weight:600}
+@media(max-width:600px){.paper,.print-error{margin:0 12px 20px;padding:26px 22px}.print-tools{margin:16px auto}.paper h1{font-size:25px}.receipt strong{font-size:20px}.choice p{font-size:16px}}
+@page{size:auto;margin:16mm}
+@media print{
+ html,body{background:white;color:#000}
+ .print-tools,.print-error{display:none!important}
+ .paper{max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
+ .ballot-header{padding-bottom:6mm;border-color:#000}
+ .ballot-brand{font-size:18pt}.ballot-eyebrow{font-size:8pt}
+ .paper h1{font-size:22pt;margin:5mm 0 2mm}.ballot-subtitle{font-size:10pt}
+ .receipt{margin:6mm 0;padding:4mm;border-color:#777}.receipt strong{font-size:17pt}
+ .selections-heading{border-color:#777}.choice{padding:4mm 0;border-color:#aaa}
+ .choice h3{font-size:10pt}.choice p{font-size:12pt}
+ .ballot-eyebrow,.ballot-subtitle,.receipt>span,.receipt p,.selections-heading>span,.choice h3,.ballot-footer{color:#333}
+ .ballot-footer{margin-top:6mm;font-size:8pt}
+}

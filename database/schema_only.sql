@@ -41,6 +41,7 @@ CREATE TABLE `ballots` (
   `user_id` int(11) NOT NULL,
   `has_voted` tinyint(1) NOT NULL DEFAULT 0,
   `receipt_code` varchar(24) DEFAULT NULL,
+  `voter_copy` mediumblob DEFAULT NULL,
   `voted_at` datetime DEFAULT NULL,
   `ip_address` varchar(45) DEFAULT NULL,
   `user_agent` varchar(255) DEFAULT NULL,
@@ -433,62 +434,33 @@ CREATE TABLE `officer_responsibilities` (
   CONSTRAINT `officer_responsibilities_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ALTER TABLE candidates ADD COLUMN photo_mime VARCHAR(32) DEFAULT NULL;
-CREATE TABLE `ballot_print_config` (
-  `election_id` int(11) NOT NULL,
-  `public_key` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `agent_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `mode` enum('simulation','hardware') NOT NULL DEFAULT 'simulation',
-  PRIMARY KEY (`election_id`),
-  CONSTRAINT `ballot_print_config_ibfk_1` FOREIGN KEY (`election_id`) REFERENCES `elections` (`election_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-CREATE TABLE `ballot_print_jobs` (
-  `job_id` char(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `election_id` int(11) NOT NULL,
-  `code_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `sealed_payload` mediumblob NOT NULL,
-  `payload_mac` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `state` enum('QUEUED','AUTHORIZED','CLAIMED','OUTCOME_UNCERTAIN','PRINTED','DEPOSITED') NOT NULL DEFAULT 'QUEUED',
-  `generation` int(10) unsigned NOT NULL DEFAULT 1,
-  `audit_seq` int(10) unsigned NOT NULL DEFAULT 0,
-  `state_mac` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `audit_head` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '',
-  PRIMARY KEY (`job_id`),
-  UNIQUE KEY `code_hash` (`code_hash`),
-  KEY `election_id` (`election_id`,`state`),
-  CONSTRAINT `ballot_print_jobs_ibfk_1` FOREIGN KEY (`election_id`) REFERENCES `ballot_print_config` (`election_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-CREATE TABLE `ballot_print_attempts` (
-  `job_id` char(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `generation` int(10) unsigned NOT NULL,
-  `state` enum('AUTHORIZED','CLAIMED','OUTCOME_UNCERTAIN','PRINTED','VOID') NOT NULL,
-  `token_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
-  `expires_at` bigint(20) DEFAULT NULL,
-  `payload_released` tinyint(4) NOT NULL DEFAULT 0,
-  `recovery_accounting` enum('NO_OUTPUT_CONFIRMED','ORIGINAL_RECOVERED_VOID') DEFAULT NULL,
-  `recovery_evidence_ref` varchar(80) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
-  PRIMARY KEY (`job_id`,`generation`),
-  UNIQUE KEY `token_hash` (`token_hash`),
-  CONSTRAINT `ballot_print_attempts_ibfk_1` FOREIGN KEY (`job_id`) REFERENCES `ballot_print_jobs` (`job_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-CREATE TABLE `ballot_print_recovery` (
-  `job_id` char(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `generation` int(10) unsigned NOT NULL,
-  `officer_id` int(11) NOT NULL,
-  PRIMARY KEY (`job_id`,`generation`,`officer_id`),
-  KEY `officer_id` (`officer_id`),
-  CONSTRAINT `ballot_print_recovery_ibfk_1` FOREIGN KEY (`job_id`, `generation`) REFERENCES `ballot_print_attempts` (`job_id`, `generation`),
-  CONSTRAINT `ballot_print_recovery_ibfk_2` FOREIGN KEY (`officer_id`) REFERENCES `users` (`user_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-CREATE TABLE `ballot_print_audit` (
-  `job_id` char(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `sequence_no` int(10) unsigned NOT NULL,
-  `generation` int(10) unsigned NOT NULL,
-  `event` varchar(40) NOT NULL,
-  `actor` varchar(24) NOT NULL,
-  `event_day` date NOT NULL,
-  `detail` varchar(160) NOT NULL DEFAULT '',
-  `previous_mac` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `event_mac` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  PRIMARY KEY (`job_id`,`sequence_no`),
-  CONSTRAINT `ballot_print_audit_ibfk_1` FOREIGN KEY (`job_id`) REFERENCES `ballot_print_jobs` (`job_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- Additive, disabled by default. Back up before apply. Rollback: restore code first,
+-- archive precinct records, then drop devices, assignments, precincts and the flag.
+ALTER TABLE elections ADD COLUMN precinct_required TINYINT(1) NOT NULL DEFAULT 0;
+CREATE TABLE election_precincts (
+ precinct_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ election_id INT NOT NULL,
+ name VARCHAR(80) NOT NULL,
+ location VARCHAR(160) NOT NULL,
+ UNIQUE KEY uq_precinct_name (election_id,name),
+ UNIQUE KEY uq_precinct_context (precinct_id,election_id),
+ FOREIGN KEY (election_id) REFERENCES elections(election_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE precinct_assignments (
+ election_id INT NOT NULL,
+ user_id INT NOT NULL,
+ precinct_id INT NOT NULL,
+ PRIMARY KEY (election_id,user_id),
+ FOREIGN KEY (precinct_id,election_id) REFERENCES election_precincts(precinct_id,election_id) ON DELETE CASCADE,
+ FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE precinct_devices (
+ device_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ precinct_id INT NOT NULL,
+ label VARCHAR(80) NOT NULL,
+ token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ UNIQUE KEY uq_device_token (token_hash),
+ FOREIGN KEY (precinct_id) REFERENCES election_precincts(precinct_id) ON DELETE CASCADE
+) ENGINE=InnoDB;

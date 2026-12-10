@@ -1,0 +1,50 @@
+[
+  {
+    "test": "Administrator authentication and precinct overview",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:41:44.270Z",
+    "finishedUtc": "2026-12-10T17:41:44.655Z"
+  },
+  {
+    "test": "Draft precinct creation, assignment and browser registration",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:41:44.749Z",
+    "finishedUtc": "2026-12-10T17:41:44.912Z"
+  },
+  {
+    "test": "Unregistered browser cannot vote in precinct-required election",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:41:45.020Z",
+    "finishedUtc": "2026-12-10T17:41:45.356Z"
+  },
+  {
+    "test": "Registered browser accepts one eligible voter ballot",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:41:45.357Z",
+    "finishedUtc": "2026-12-10T17:41:45.702Z"
+  },
+  {
+    "test": "Duplicate ballot rejected after recorded vote",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:41:45.703Z",
+    "finishedUtc": "2026-12-10T17:41:45.719Z"
+  },
+  {
+    "test": "Own receipt and printable recorded selections work",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:41:45.720Z",
+    "finishedUtc": "2026-12-10T17:41:46.387Z"
+  },
+  {
+    "test": "Voter and anonymous sessions denied Administrator precinct API",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:41:46.388Z",
+    "finishedUtc": "2026-12-10T17:41:46.403Z"
+  },
+  {
+    "test": "Recorded ballot count and integrity remain consistent",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:41:46.404Z",
+    "finishedUtc": "2026-12-10T17:41:46.492Z"
+  }
+]

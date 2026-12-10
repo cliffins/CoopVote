@@ -6,13 +6,13 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../../assets/js/appearance.js'), 'utf8');
 function browser(storage = new Map(), blocked = false, cookies = new Map(), cookiesBlocked = false) {
   const listeners = {};
-  const document = {documentElement:{dataset:{}}, querySelector:()=>null};
+  const document = {documentElement:{dataset:{},style:{}}, readyState:"complete", getElementById:()=>null, querySelector:()=>null};
   Object.defineProperty(document,'cookie',{
     get() { if(cookiesBlocked)throw Error('Cookies blocked'); return [...cookies].map(([key,value])=>key+'='+value).join('; '); },
     set(value) { if(cookiesBlocked)throw Error('Cookies blocked'); const [key,theme]=value.split(';')[0].split('=');cookies.set(key,theme); },
   });
   const context = vm.createContext({document,
-    window:{location:{protocol:'https:'},addEventListener:(name, callback)=>{listeners[name]=callback;}},
+    window:{location:{protocol:'https:'},addEventListener:(name, callback)=>{const previous=listeners[name];listeners[name]=event=>{if(previous)previous(event);callback(event);};}},
     localStorage:{
       getItem(key) { if(blocked)throw Error('Storage blocked'); return storage.get(key) ?? null; },
       setItem(key,value) { if(blocked)throw Error('Storage blocked'); storage.set(key,value); },

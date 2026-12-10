@@ -1,3 +1,5 @@
+> Historical manual: this file predates the December 2026 profile, precinct, CSV-address, ballot-printing and scheduling changes. Consult RELEASE_NOTES.md and DEPLOYMENT_RELEASE.md for the current release differences.
+
 # CoopVote User Manual
 
 Version 1.1 • 11 November 2026 (Asia/Manila)

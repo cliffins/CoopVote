@@ -880,14 +880,6 @@
 
     .photo-initials-lg { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--gold); }
     .profile-picture { flex: 0 0 184px; width: 184px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .photo-controls { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
-    #photo-choose { grid-column: 1 / -1; justify-self: center; }
-    .photo-controls [hidden] { display: none; }
-    .photo-action { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--navy3); color: var(--muted2); font: 600 .78rem 'DM Sans', sans-serif; cursor: pointer; }
-    .photo-action.photo-upload { background: var(--gold); color: var(--navy); }
-    .photo-action:disabled { opacity: .5; cursor: wait; }
-    .photo-action:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-    #photo-status { grid-column: 1 / -1; color: var(--muted2); font-size: .74rem; line-height: 1.5; overflow-wrap: anywhere; text-align: center; }
     @media (max-width: 480px) {
       .profile-hero { flex-direction: column; align-items: center; }
       .profile-picture { flex-basis: auto; }
@@ -1049,11 +1041,6 @@
     .info-label { flex-shrink: 0; }
     .info-val { max-width: none; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
     .member-number { font-family: ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
-    .password-card > summary { cursor: pointer; list-style: none; }
-    .password-card > summary::-webkit-details-marker { display: none; }
-    .password-card:not([open]) > summary { border-bottom: 0; }
-    .details-chevron { flex-shrink: 0; color: var(--gold); transition: transform .2s; }
-    .password-card[open] .details-chevron { transform: rotate(180deg); }
     .show-passwords { display: flex; align-items: center; gap: 9px; font-size: .8rem; color: var(--muted2); cursor: pointer; width: fit-content; }
     .show-passwords input { width: 18px; height: 18px; accent-color: var(--gold); }
     .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; filter: none; box-shadow: none; }
@@ -1075,14 +1062,14 @@
   <link rel="stylesheet" href="../assets/css/responsive.css?v=20261019-mobile-layout" />
   <script src="../assets/js/viewport.js?v=20260911-layout1" defer></script>
   <link rel="stylesheet" href="../assets/css/themes.css?v=20260915">
-  <script src="../assets/js/appearance.js?v=20261128-permissions"></script>
+  <script src="../assets/js/appearance.js?v=20261202-precinct"></script>
   <link rel="stylesheet" href="../assets/css/navigation.css?v=20261019-sidebar-first-paint" />
   <script src="../assets/js/navigation.js?v=20261128-permissions"></script>
   <script src="../assets/js/branding.js?v=20261019-sidebar-stable"></script>
   <script src="../assets/js/voter-navigation.js?v=20261019-sidebar-stable"></script>
   <link rel="stylesheet" href="../assets/css/tables.css?v=20260918-scroll-position" />
   <link rel="stylesheet" href="../assets/css/compact-ui.css?v=20261113-clean-logo" />
-  <link rel="stylesheet" href="../assets/css/typography.css?v=20261123-dm-sans" />
+  <link rel="stylesheet" href="../assets/css/typography.css?v=20261130-font-size" />
 </head>
 
 <body>
@@ -1208,13 +1195,6 @@
         <section class="profile-hero" aria-label="Your membership">
           <div class="profile-picture" role="group" aria-label="Profile picture">
             <div class="hero-av" id="hero-av"><span class="photo-initials-lg" id="hero-initials">?</span></div>
-            <div class="photo-controls">
-              <input type="file" id="profile-photo-file" accept="image/jpeg,image/png,image/webp" hidden onchange="chooseProfilePhoto(this)" />
-              <button type="button" class="photo-action" id="photo-choose" onclick="document.getElementById('profile-photo-file').click()" disabled>Change picture</button>
-              <button type="button" class="photo-action photo-upload" id="photo-upload" onclick="uploadProfilePhoto()" hidden>Upload picture</button>
-              <button type="button" class="photo-action" id="photo-cancel" onclick="cancelProfilePhoto()" hidden>Cancel</button>
-              <p id="photo-status" role="status">JPG, PNG or WebP, up to 2 MB.</p>
-            </div>
           </div>
           <div class="hero-body">
             <div class="hero-info">
@@ -1227,40 +1207,35 @@
 
         <div class="profile-grid">
           <div class="profile-forms">
-            <form class="card" id="profile-form" onsubmit="event.preventDefault(); saveProfile()" oninput="clearFieldError(event.target); updateProfileActions()">
+            <section class="card" id="profile-form" aria-label="Personal details">
               <div class="card-head"><div>
                 <h2 class="card-title">Personal details</h2>
-                <p class="card-sub">Keep your name and contact information up to date.</p>
+                <p class="card-sub">Your details are managed by the cooperative. Contact the cooperative office for corrections.</p>
               </div></div>
               <div class="card-body profile-fields">
                 <fieldset class="settings-group" id="profile-fields" disabled>
                   <legend class="form-section-label">About you</legend>
                   <div class="form-row">
-                    <div class="field"><label for="f-first">First name</label><input type="text" id="f-first" autocomplete="given-name" required data-input="name" maxlength="100" title="Use letters, spaces, apostrophes, periods or hyphens; no numbers." /></div>
-                    <div class="field"><label for="f-last">Last name</label><input type="text" id="f-last" autocomplete="family-name" required data-input="name" maxlength="100" title="Use letters, spaces, apostrophes, periods or hyphens; no numbers." /></div>
+                    <div class="field"><label for="f-first">First name</label><input type="text" id="f-first" autocomplete="given-name" required data-input="name" maxlength="100" title="Use letters, spaces, apostrophes, periods or hyphens; no numbers."  readonly /></div>
+                    <div class="field"><label for="f-last">Last name</label><input type="text" id="f-last" autocomplete="family-name" required data-input="name" maxlength="100" title="Use letters, spaces, apostrophes, periods or hyphens; no numbers."  readonly /></div>
                   </div>
-                  <div class="field"><label for="f-dob">Date of birth</label><input type="date" id="f-dob" autocomplete="bday" data-max-today required /></div>
+                  <div class="field"><label for="f-dob">Date of birth</label><input type="date" id="f-dob" autocomplete="bday" data-max-today required  readonly /></div>
                 </fieldset>
                 <fieldset class="settings-group" id="contact-fields" disabled>
                   <legend class="form-section-label">Contact information</legend>
-                  <div class="field"><label for="f-email">Email address</label><input type="email" id="f-email" autocomplete="email" required /></div>
-                  <div class="field"><label for="f-address">Home address</label><input type="text" id="f-address" autocomplete="street-address" placeholder="Full address" required /></div>
+                  <div class="field"><label for="f-email">Email address</label><input type="email" id="f-email" autocomplete="email" required  readonly /></div>
+                  <div class="field"><label for="f-address">Home address</label><input type="text" id="f-address" autocomplete="street-address" placeholder="Full address" required  readonly /></div>
                 </fieldset>
               </div>
               <div class="save-bar">
                 <p class="save-note" id="profile-save-status" role="status" aria-live="polite">Loading your details…</p>
-                <div class="save-actions">
-                  <button type="button" class="btn btn-ghost" id="profile-discard-btn" onclick="resetForm()" hidden>Discard changes</button>
-                  <button type="submit" class="btn btn-gold" id="profile-save-btn" disabled>Save changes</button>
-                </div>
               </div>
-            </form>
+            </section>
 
-            <details class="card password-card" id="password-panel" ontoggle="if (!this.open) clearPassword()">
-              <summary class="card-head">
-                <div><h2 class="card-title">Change password</h2><p class="card-sub">Open this section when you need a new password.</p></div>
-                <svg class="details-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
-              </summary>
+            <section class="card password-card" id="password-panel" aria-labelledby="password-heading">
+              <div class="card-head">
+                <div><h2 class="card-title" id="password-heading">Change password</h2><p class="card-sub">Enter your current password and choose a new one.</p></div>
+              </div>
               <form id="password-form" onsubmit="event.preventDefault(); changePassword()">
                 <fieldset class="card-body password-fields" id="password-fields">
                   <div class="field"><label for="pw-current">Current password</label><input type="password" id="pw-current" autocomplete="current-password" required /></div>
@@ -1279,11 +1254,11 @@
                   <p class="field-note" id="password-guidance">Use at least 8 characters and 3 types: uppercase letters, lowercase letters, numbers or symbols. The bar must reach Good or Strong.</p>
                 </fieldset>
                 <div class="save-bar password-actions">
-                  <p class="save-note" id="password-save-status" role="status" aria-live="polite">Your profile details are saved separately.</p>
+                  <p class="save-note" id="password-save-status" role="status" aria-live="polite">Your personal details remain read-only. You can change your password here.</p>
                   <button type="submit" class="btn btn-gold" id="password-save-btn" disabled>Update password</button>
                 </div>
               </form>
-            </details>
+            </section>
           </div>
 
           <aside class="profile-summary" aria-label="Account information">
@@ -1307,7 +1282,7 @@
   </div>
 
   <script src="../assets/js/validation.js?v=20260911-required2"></script>
-  <script src="../assets/js/app.js?v=20261128-permissions"></script>
+  <script src="../assets/js/app.js?v=20261202-precinct"></script>
   <script>
     /* ─────────────────────────────────────────
        SIDEBAR
@@ -1352,15 +1327,11 @@
     ───────────────────────────────────────── */
     let originalData = null;
     window.addEventListener('coopvote:identity-updated',event=>{
-      if (!originalData?.member || photoUploading || selectedPhoto) return;
+      if (!originalData?.member) return;
       originalData.member.photoUrl = event.detail.photoUrl;
       renderProfilePhoto(originalData.member);
     });
-    let profileSaving = false;
     let passwordSaving = false;
-    let photoUploading = false;
-    let selectedPhoto = null;
-    let photoPreviewUrl = null;
     const PROFILE_FIELDS = ['first', 'last', 'dob', 'email', 'address'];
 
     function initProfile(data) {
@@ -1412,8 +1383,7 @@
 
       /* ── vote status card ── */
       renderVoteStatusCard(el, m);
-      clearFormErrors();
-      updateProfileActions();
+      updateProfileView();
     }
 
     function setEl(id, val) { const e = document.getElementById(id); if (e) e.textContent = val; }
@@ -1468,11 +1438,6 @@
     ───────────────────────────────────────── */
 
 
-    /* Profile edits use one save action and keep failed edits in the form. */
-    function profileValues() {
-      return Object.fromEntries(PROFILE_FIELDS.map(key => [key, document.getElementById('f-' + key).value.trim()]));
-    }
-
     function renderProfilePhoto(member) {
       const avatar = document.getElementById('hero-av');
       avatar.textContent = '';
@@ -1480,10 +1445,10 @@
       fallback.className = 'photo-initials-lg';
       fallback.textContent = initials([member?.first || '', member?.last || ''].join(' '));
       avatar.appendChild(fallback);
-      const source = photoPreviewUrl || member?.photoUrl;
+      const source = member?.photoUrl;
       if (!source) return;
       const picture = document.createElement('img');
-      picture.alt = photoPreviewUrl ? 'Selected picture preview' : 'Your profile picture';
+      picture.alt = 'Your profile picture';
       try { picture.src = new URL(source, CoopVote.ROOT).href; }
       catch (_) { return; }
       picture.onerror = () => { picture.remove(); fallback.hidden = false; };
@@ -1491,147 +1456,14 @@
       avatar.appendChild(picture);
     }
 
-    function cancelProfilePhoto() {
-      if (photoUploading) return;
-      if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
-      photoPreviewUrl = null;
-      selectedPhoto = null;
-      document.getElementById('profile-photo-file').value = '';
-      document.getElementById('photo-upload').hidden = true;
-      document.getElementById('photo-cancel').hidden = true;
-      setEl('photo-status', 'JPG, PNG or WebP, up to 2 MB.');
-      renderProfilePhoto(originalData?.member);
-    }
-
-    function chooseProfilePhoto(input) {
-      if (photoUploading || profileSaving || !originalData?.member) return;
-      const file = input.files?.[0];
-      if (!file) return;
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || !file.size || file.size > 2 * 1024 * 1024) {
-        input.value = '';
-        showToast('Choose a JPG, PNG or WebP picture up to 2 MB.', 'error');
-        return;
-      }
-      if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
-      selectedPhoto = file;
-      photoPreviewUrl = URL.createObjectURL(file);
-      renderProfilePhoto(originalData.member);
-      document.getElementById('photo-upload').hidden = false;
-      document.getElementById('photo-cancel').hidden = false;
-      setEl('photo-status', 'Preview only. Select Upload picture to save it.');
-    }
-
-    async function uploadProfilePhoto() {
-      if (!selectedPhoto || photoUploading || profileSaving || !originalData?.member) return;
-      photoUploading = true;
-      updateProfileActions();
-      const button = document.getElementById('photo-upload');
-      button.textContent = 'Uploading…';
-      setEl('photo-status', 'Uploading your picture…');
-      let saved = false;
-      try {
-        const body = new FormData();
-        body.append('photo', selectedPhoto);
-        const result = await CoopVote.api('voter/profile-photo', { method: 'POST', body });
-        originalData.member.photoUrl = result.photoUrl;
-        CoopVote.user.photoUrl = result.photoUrl;
-        CoopVote.applyIdentity(CoopVote.user);
-        window.CoopVoteNavigation?.remember(CoopVote.user);
-        saved = true;
-        showToast('Profile picture updated.', 'success');
-      } catch (error) {
-        setEl('photo-status', error.message || 'Upload failed. Please try again.');
-        showToast(error.message || 'Upload failed. Please try again.', 'error');
-      } finally {
-        photoUploading = false;
-        button.textContent = 'Upload picture';
-        if (saved) { cancelProfilePhoto(); setEl('photo-status', 'Your profile picture is saved.'); }
-        updateProfileActions();
-      }
-    }
-
-    function profileIsDirty() {
-      if (!originalData?.member) return false;
-      const values = profileValues();
-      return PROFILE_FIELDS.some(key => values[key] !== String(originalData.member[key] || '').trim());
-    }
-
-    function updateProfileActions(message = '') {
+    function updateProfileView() {
       const loaded = !!originalData?.member;
-      const dirty = profileIsDirty();
-      document.getElementById('profile-save-btn').disabled = profileSaving || photoUploading || !dirty;
-      document.getElementById('photo-choose').disabled = profileSaving || photoUploading || !loaded;
-      document.getElementById('photo-upload').disabled = profileSaving || photoUploading;
-      document.getElementById('photo-cancel').disabled = profileSaving || photoUploading;
-      document.getElementById('profile-save-btn').textContent = profileSaving ? 'Saving…' : 'Save changes';
-      document.getElementById('profile-discard-btn').hidden = !dirty;
-      document.getElementById('profile-discard-btn').disabled = profileSaving || photoUploading;
-      document.getElementById('profile-fields').disabled = profileSaving || !loaded;
-      document.getElementById('contact-fields').disabled = profileSaving || !loaded;
-      setEl('profile-save-status', profileSaving ? 'Saving your details…' : message || (!loaded
-        ? 'Could not load your details. Reload this page to try again.'
-        : dirty ? 'You have unsaved changes.' : 'Your details are up to date.'));
-    }
-
-    function clearFieldError(input) {
-      if (!input?.id) return;
-      document.getElementById(input.id + '-error')?.remove();
-      input.removeAttribute('aria-invalid');
-      input.setCustomValidity('');
-      const describedBy = (input.getAttribute('aria-describedby') || '').split(' ').filter(id => id && id !== input.id + '-error').join(' ');
-      if (describedBy) input.setAttribute('aria-describedby', describedBy);
-      else input.removeAttribute('aria-describedby');
-    }
-
-    function clearFormErrors() {
-      PROFILE_FIELDS.forEach(key => clearFieldError(document.getElementById('f-' + key)));
-    }
-
-    function showProfileErrors(fields) {
-      let first = null;
-      Object.entries(fields || {}).forEach(([key, message]) => {
-        if (!PROFILE_FIELDS.includes(key)) return;
-        const input = document.getElementById('f-' + key);
-        clearFieldError(input);
-        const error = document.createElement('p');
-        error.id = input.id + '-error';
-        error.className = 'field-error';
-        error.textContent = message;
-        input.parentElement.appendChild(error);
-        input.setAttribute('aria-invalid', 'true');
-        input.setAttribute('aria-describedby', error.id);
-        if (!first) first = input;
-      });
-      return first;
-    }
-
-    async function saveProfile() {
-      if (profileSaving || photoUploading || !profileIsDirty()) return;
-      clearFormErrors();
-      if (!CoopVoteValidation.validate('#profile-form')) return;
-      profileSaving = true;
-      updateProfileActions();
-      let message = '';
-      let invalidField = null;
-      try {
-        const data = await CoopVote.api('voter/profile', { method: 'PUT', body: profileValues() });
-        initProfile(data);
-        message = 'Your changes have been saved.';
-        showToast('Profile updated successfully.', 'success');
-      } catch (err) {
-        message = err.message || 'Could not save your details. Please try again.';
-        invalidField = showProfileErrors(err.fields);
-      } finally {
-        profileSaving = false;
-        updateProfileActions(message);
-        invalidField?.focus();
-      }
-    }
-
-    function resetForm() {
-      if (profileSaving || photoUploading) return;
-      initProfile(originalData);
-      updateProfileActions('Unsaved changes discarded.');
+      PROFILE_FIELDS.forEach(key => { document.getElementById('f-' + key).readOnly = true; });
+      document.getElementById('profile-fields').disabled = !loaded;
+      document.getElementById('contact-fields').disabled = !loaded;
+      setEl('profile-save-status', loaded
+        ? 'View only. Contact the cooperative office to correct your details or profile picture.'
+        : 'Could not load your details. Reload this page to try again.');
     }
 
     function togglePasswords(show) {
@@ -1706,7 +1538,7 @@
         document.getElementById('password-fields').disabled = false;
         checkStrength(document.getElementById('pw-new').value);
         document.getElementById('password-save-btn').textContent = 'Update password';
-        if (document.getElementById('password-panel').open) focusAfterSave?.focus();
+        focusAfterSave?.focus();
       }
     }
 
@@ -1715,7 +1547,7 @@
       document.getElementById('show-passwords').checked = false;
       togglePasswords(false);
       checkStrength('');
-      setEl('password-save-status', 'Your profile details are saved separately.');
+      setEl('password-save-status', 'Your personal details remain read-only. You can change your password here.');
     }
 
     /* ─────────────────────────────────────────

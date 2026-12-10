@@ -1126,7 +1126,7 @@
   <link rel="stylesheet" href="../assets/css/responsive.css?v=20261019-mobile-layout" />
   <script src="../assets/js/viewport.js?v=20260911-layout1" defer></script>
   <link rel="stylesheet" href="../assets/css/themes.css?v=20260915">
-  <script src="../assets/js/appearance.js?v=20261128-permissions"></script>
+  <script src="../assets/js/appearance.js?v=20261202-precinct"></script>
   <link rel="stylesheet" href="../assets/css/navigation.css?v=20261019-sidebar-first-paint" />
   <script src="../assets/js/navigation.js?v=20261128-permissions"></script>
   <script src="../assets/js/branding.js?v=20261019-sidebar-stable"></script>
@@ -1135,7 +1135,7 @@
   <link rel="stylesheet" href="../assets/css/candidate-photo-preview.css?v=20261111" />
   <script src="../assets/js/candidate-photo-preview.js?v=20261111" defer></script>
   <link rel="stylesheet" href="../assets/css/compact-ui.css?v=20261113-clean-logo" />
-  <link rel="stylesheet" href="../assets/css/typography.css?v=20261123-dm-sans" />
+  <link rel="stylesheet" href="../assets/css/typography.css?v=20261130-font-size" />
 </head>
 
 <body>
@@ -1293,7 +1293,7 @@
   </div>
 
   <script src="../assets/js/validation.js?v=20260911-required2"></script>
-  <script src="../assets/js/app.js?v=20261128-permissions"></script>
+  <script src="../assets/js/app.js?v=20261202-precinct"></script>
   <script>
     /* ─────────────────────────────────────────
        STATE

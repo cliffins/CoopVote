@@ -1,0 +1,104 @@
+[
+  {
+    "test": "Next and Save remain clickable; missing fields show validation",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:37.751Z",
+    "finishedUtc": "2026-12-10T17:39:38.671Z"
+  },
+  {
+    "test": "Picker offers exactly hours 1 through 12 plus AM/PM",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:38.672Z",
+    "finishedUtc": "2026-12-10T17:39:39.047Z"
+  },
+  {
+    "test": "Today allows a later AM time and blocks elapsed AM hours/minutes",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:39.048Z",
+    "finishedUtc": "2026-12-10T17:39:39.399Z"
+  },
+  {
+    "test": "Today allows 1 PM and converts it correctly",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:39.400Z",
+    "finishedUtc": "2026-12-10T17:39:40.273Z"
+  },
+  {
+    "test": "12 PM is noon, not midnight",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:40.274Z",
+    "finishedUtc": "2026-12-10T17:39:41.141Z"
+  },
+  {
+    "test": "12 AM is midnight on the selected future date",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:41.142Z",
+    "finishedUtc": "2026-12-10T17:39:42.000Z"
+  },
+  {
+    "test": "Switching back to today chooses the earliest valid time instead of a past midnight",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:42.000Z",
+    "finishedUtc": "2026-12-10T17:39:42.891Z"
+  },
+  {
+    "test": "End date still starts on the following day and supports AM/PM",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:42.891Z",
+    "finishedUtc": "2026-12-10T17:39:43.813Z"
+  },
+  {
+    "test": "Review displays 12-hour AM/PM times",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:43.813Z",
+    "finishedUtc": "2026-12-10T17:39:44.537Z"
+  },
+  {
+    "test": "Save is clickable after time expires but prevents an invalid request",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:44.538Z",
+    "finishedUtc": "2026-12-10T17:39:44.927Z"
+  },
+  {
+    "test": "Afternoon disables AM while allowing later PM times today",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:44.927Z",
+    "finishedUtc": "2026-12-10T17:39:45.850Z"
+  },
+  {
+    "test": "AM/PM controls fit 1366px",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:45.850Z",
+    "finishedUtc": "2026-12-10T17:39:47.688Z"
+  },
+  {
+    "test": "AM/PM controls fit 390px",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:47.689Z",
+    "finishedUtc": "2026-12-10T17:39:48.462Z"
+  },
+  {
+    "test": "AM/PM controls fit 320px",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:48.462Z",
+    "finishedUtc": "2026-12-10T17:39:48.930Z"
+  },
+  {
+    "test": "Midnight/noon formatter produces 12 AM / 12 PM",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:48.931Z",
+    "finishedUtc": "2026-12-10T17:39:48.936Z"
+  },
+  {
+    "test": "Valid Save creates one synthetic draft and disables repeated submission while saving",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:48.937Z",
+    "finishedUtc": "2026-12-10T17:39:51.455Z"
+  },
+  {
+    "test": "No browser JavaScript errors",
+    "status": "PASS",
+    "startedUtc": "2026-12-10T17:39:51.455Z",
+    "finishedUtc": "2026-12-10T17:39:51.455Z"
+  }
+]

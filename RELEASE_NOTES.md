@@ -1,28 +1,29 @@
-# CoopVote v1.0.0 — draft
+# CoopVote v1.1.0-rc.1
 
-Updated source snapshot from the deployed CoopVote application, prepared on 29 November 2026. This supersedes the older repository source, including the former static HTML entry pages.
+Current deployed-source snapshot prepared on **10 December 2026**, building on the November 29 `v1.0.0` draft. Published as a **pre-release**, not a claim that the entire system has passed final regression.
 
-## Included
+## Changes since the previous draft
 
-- PHP Administrator and Voter pages, account management and normalized officer responsibilities.
-- Election setup and approval workflows, postponement and reopening, voting and duplicate prevention, receipts, monitoring and controlled publication.
-- Candidate profile photos, email verification and password recovery code.
-- Vote integrity verification, encrypted field storage and authenticated backups.
-- Optional ballot-printing source, agent and migration. Physical hardware operation is not certified by this release.
-- Empty database schema, migration references, synthetic test scripts, bundled dependencies and deployment examples.
+- Optional precinct management: election precincts, eligible-voter assignments, registered voting browsers, readiness checks and enforcement during voting. Browser registration is a credential check, not proof of physical location.
+- Voter-owned ballot printing from My Vote Receipts, with encrypted saved selections and owner checks. The former Administrator printing queue/agent is retired; repeat printing does not record a second vote.
+- Read-only Voter personal profiles and profile pictures, while retaining password change. Administrators maintain member details and shared candidate pictures.
+- Structured voter addresses across account creation/editing, import and export. The new ten-column CSV and Excel templates use province, city, barangay and street; legacy addresses can be preserved during unrelated edits.
+- Themed election calendar with Philippine-time constraints, future-start and following-day end validation, explicit AM/PM selection, and responsive layouts. Next/Save remain clickable to show validation; invalid schedules are blocked and repeated submissions are disabled while a request is saving.
+- Updated ballot layout, officer responsibility presentation, password visibility, navigation, and browser theme/text-size controls.
+- Updated empty schema and additive migrations for encrypted ballot copies and optional precinct enforcement.
 
-## Deployment changes
+## Validation
 
-Private database/mail/signing/encryption configuration must be provisioned separately. SMTP passwords and keys are not included. Set `COOPVOTE_PUBLIC_URL` explicitly; invitation links no longer default to another deployment. Release mail configuration uses the sibling private directory and defaults to disabled if no private mail file exists.
+Checks executed on the isolated release snapshot are recorded in `RELEASE_VALIDATION.json`, with detailed sanitized execution records under `release-evidence/`. They cover syntax, backup cryptography, page navigation, receipt rendering, ballot selection UI, device appearance, the latest scheduling browser suite, and targeted precinct/voting/receipt integration.
 
-The runtime code is copied from the live snapshot except for documented portability changes in configuration, the integrity-key loader and invitation URL fallback. Developer-resource HTTP rules and distribution documentation were updated for this package. The deployed application was not modified.
+Historical focused checks from December 8 and December 10 informed the change review; they are explicitly distinguished from the package checks. Earlier schedule tests that expected Next/Save to be disabled do not supersede the latest approved clickable-validation behavior.
 
-## Verification and known limitations
+**Comprehensive regression remains pending.** The older full-suite permission fixtures still require reconciliation with normalized officer responsibilities; this release does not weaken authorization to make those fixtures pass. No full 41-requirement PASS, Edge compatibility rerun, performance timing rerun, progressive-lockout timing rerun, production data migration, real email delivery or hardware printer acceptance is claimed for this package. Formal UAT and cooperative pilot testing are separate activities.
 
-199 PHP files passed syntax checks; backup cryptography passed 18 checks; receipt rendering passed 9 checks; ballot UI, page navigation and test configuration isolation passed. Relational migration checks passed 19 assertions.
+## Distribution and deployment
 
-**Full regression is incomplete.** The suite stopped at an outdated administrator permission fixture: it has no normalized responsibility assignments, so the backup endpoint correctly denies access before the test's expected missing-key response. Another fixture still references the removed permission column. These tests must be reconciled with the current schema before claiming complete regression.
+Runtime files are copied from the current live source except for the documented portable configuration/key loaders retained from the previous sanitized package. No live system files or database records were changed to create this release. The main GitHub branch is preserved; this source is on `release/v1.1.0-rc.1`.
 
-This release remains a draft pending regression completion and review. Historical passes are not represented as tests of this exact package. See `RELEASE_VALIDATION.json` and `DEPLOYMENT_RELEASE.md`.
+Provision private database, SMTP, signing and encryption configuration separately. Preserve existing keys when upgrading and review migrations before applying them. See `DEPLOYMENT_RELEASE.md`.
 
-No live database records, credentials, encryption/signing keys, runtime logs, academic evidence bundles, Codex chats or installation-specific downloadable packages are included.
+The source ZIP excludes credentials, private keys, voter records, database dumps, academic manuscripts and deployment-specific downloads. `SHA256SUMS.txt` verifies the downloadable source archive. The legacy user manual and installation guide have older examples; these release notes and the deployment notes take precedence for changed workflows.

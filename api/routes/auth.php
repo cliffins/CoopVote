@@ -160,6 +160,7 @@ function auth_route_me(): never
 
     json_out([
         'ok'   => true,
+        'kioskExpiresAt' => isset($_SESSION['precinct_activity']) ? (int)$_SESSION['precinct_activity']+180 : null,
         'preferences' => ['theme' => $preference->fetchColumn() ?: 'navy'],
         'user' => [
             'id'       => (int) $u['user_id'],

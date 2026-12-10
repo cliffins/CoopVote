@@ -118,7 +118,8 @@ dialog .form-actions{gap:10px}
 /* Stack the same records at narrow content widths, keeping every field readable. */
 .module-intro{display:grid;gap:5px;min-width:0}
 .module-intro h2{font:700 1rem/1.4 'DM Sans',sans-serif}
-.module-content>section{width:100%;max-width:1320px;align-self:center}
+/* Shared page edges for panels, navigation and feedback on wide screens. */
+.settings-shell .module-content > :is(section,form,nav,#page-error){width:100%;max-width:none;min-width:0;align-self:stretch;margin-inline:0}
 .officer-directory{padding:0;overflow:hidden;gap:0}
 .officer-directory>.section-heading{padding:22px 22px 16px}
 .officer-directory>.module-toolbar{padding:0 22px 20px}
@@ -214,3 +215,55 @@ button.theme-choice:hover:not(:disabled){background:var(--navy2);border-color:va
 #action-request-form textarea { width:100%; box-sizing:border-box; }
 #action-request-form button { justify-self:start; }
 #officer-dialog { max-height:calc(100dvh - 32px); overflow-y:auto; }
+
+/* Responsibility picker: grouped tasks, native checkboxes, unchanged permission values. */
+#officer-dialog { width:min(780px,calc(100% - 28px)); }
+#officer-dialog .responsibilities { padding:14px; }
+.responsibility-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+.responsibility-toolbar .hint { flex:1 1 220px; }
+#responsibility-count { padding:5px 10px; border-radius:20px; background:var(--navy3); border:1px solid var(--border); color:var(--gold); font-size:.75rem; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#responsibility-options { gap:20px; }
+.responsibilities .responsibility-group { display:grid; gap:8px; min-width:0; }
+.responsibility-group h3 { margin:0; font-size:.78rem; font-weight:700; line-height:1.5; color:var(--muted2); }
+.responsibility-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#officer-dialog .responsibility-option { margin:0; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--navy2); gap:10px; cursor:pointer; min-width:0; min-height:70px; }
+#officer-dialog .responsibility-option:hover { background:var(--navy3); }
+#officer-dialog .responsibility-option:has(input:checked) { border-color:var(--gold); background:var(--navy3); }
+#officer-dialog .responsibility-option:focus-within { outline:2px solid var(--gold); outline-offset:2px; }
+#officer-dialog .responsibility-option input { flex:0 0 20px; width:20px!important; min-width:20px; height:20px; min-height:20px; padding:0; margin:2px 0 0; accent-color:var(--gold); cursor:pointer; }
+.responsibility-copy { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
+.responsibility-copy strong { color:var(--white); font-size:.82rem; line-height:1.4; }
+.responsibility-description { color:var(--muted2); font-size:.72rem; font-weight:400; line-height:1.5; }
+.responsibility-note { margin-top:14px; }
+#officer-form > .form-actions { position:sticky; bottom:-24px; z-index:2; padding:12px 0; background:var(--navy2); border-top:1px solid var(--border); }
+.officer-responsibility-summary summary { padding:4px 0; color:var(--muted2); font-size:.75rem; }
+.responsibility-total { display:inline-flex; align-items:center; justify-content:center; min-width:1.5rem; padding:1px 5px; margin-right:4px; border:1px solid var(--border); border-radius:6px; color:var(--gold); font-size:.7rem; font-weight:700; }
+.responsibility-summary-body { margin-top:8px; padding:10px; border:1px solid var(--border); border-radius:8px; background:var(--navy2); display:grid; gap:10px; }
+.responsibility-summary-group strong { display:block; color:var(--muted2); font-size:.7rem; font-weight:600; }
+.responsibility-summary-group ul { margin:4px 0 0; padding-left:16px; font-size:.75rem; line-height:1.6; }
+.officer-responsibility-summary summary:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+@media(max-width:600px) { .responsibility-grid { grid-template-columns:1fr; } #officer-dialog { padding:16px; } #officer-form > .form-actions { bottom:-16px; } }
+
+/* Read-only responsibility view keeps account rows compact. */
+.officer-table .responsibility-view-button { display:flex; align-items:center; justify-content:flex-start; gap:6px; margin-top:8px; padding:5px 8px; min-height:34px; width:fit-content; max-width:100%; background:var(--navy3); border:1px solid var(--border); border-radius:8px; color:var(--muted2); font-size:.75rem; font-weight:400; white-space:normal; }
+.officer-table .responsibility-view-button:hover { border-color:var(--gold); color:var(--white); transform:none; }
+.responsibility-view-button .responsibility-total { margin:0; }
+.responsibility-view-button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+#responsibility-dialog { width:min(620px,calc(100% - 28px)); gap:14px; }
+#responsibility-dialog .dialog-heading { flex-wrap:wrap; gap:8px; }
+#responsibility-account-name { color:var(--muted2); font-size:.85rem; overflow-wrap:anywhere; }
+#responsibility-view-content { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:1fr; align-items:stretch; gap:12px; }
+#responsibility-view-content > section { display:block; min-width:0; overflow-wrap:anywhere; }
+#responsibility-view-content > section:last-child:nth-child(odd) { grid-column:1 / -1; }
+@media(max-width:600px) { #responsibility-view-content { grid-template-columns:1fr; grid-auto-rows:auto; } }
+.responsibility-view-group { padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--navy3); }
+.responsibility-view-group h3 { font-size:.78rem; color:var(--gold); margin:0 0 8px; }
+.responsibility-view-group ul { margin:0; padding-left:18px; font-size:.8rem; line-height:1.55; }
+.responsibility-view-group li + li { margin-top:5px; }
+#responsibility-dialog > .form-actions { bottom:-22px; padding:12px 0; }
+
+/* Consistent adjacent control heights; retain compact inner password fields. */
+body[data-management-page] :is(.module-toolbar,.config-controls,.review-toolbar) :is(input:not([type=checkbox]):not([type=radio]),select,button){height:44px;min-height:44px}
+body[data-management-page] .module-toolbar>label{min-width:0}
+body[data-management-page] .config-controls{align-items:end}
+@media(max-width:560px){body[data-management-page] .config-controls>button{height:auto;min-height:44px;white-space:normal}}

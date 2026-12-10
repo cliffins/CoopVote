@@ -119,6 +119,7 @@ function admin_elections_open(int $electionId, array $me): never
         if (election_open_conflict($pdo, $electionId, $e['end_datetime'], true)) return ['error' => election_open_conflict_message(), 'code' => 'ELECTION_ALREADY_OPEN'];
         if (election_status($e) === 'Active') return ['ok' => true, 'status' => 'Active'];
         if (strtotime($e['end_datetime']) <= time()) return ['error' => 'The end date has passed. Use Reopen Election for a closed election.'];
+        if ($error = election_end_date_error($e['start_datetime'], $e['end_datetime'])) return ['error' => $error, 'code' => 'INVALID_SCHEDULE'];
         if ($error = election_candidate_coverage_error($pdo, $electionId)) return ['error' => $error, 'code' => 'POSITIONS_WITHOUT_CANDIDATES'];
         if ($error = governance_open_error($pdo, $electionId)) return ['error' => $error];
         $start = min($e['start_datetime'], date('Y-m-d H:i:s'));
@@ -154,6 +155,7 @@ function admin_elections_reopen(int $electionId, int $adminId): never
             return ['error' => 'Only a closed election can be reopened.', 'code' => 'NOT_CLOSED'];
         }
         if (election_open_conflict($pdo, $electionId, $endSql, true)) return ['error' => election_open_conflict_message(), 'code' => 'ELECTION_ALREADY_OPEN'];
+        if ($error = election_end_date_error($e['start_datetime'], $endSql)) return ['error' => $error, 'code' => 'INVALID_SCHEDULE'];
         if ($error = election_candidate_coverage_error($pdo, $electionId)) return ['error' => $error, 'code' => 'POSITIONS_WITHOUT_CANDIDATES'];
         if (strtotime($endSql) <= time()) return ['error' => 'Choose a deadline in the future.', 'code' => 'END_DATE_PASSED'];
         if ($error = governance_open_error($pdo, $electionId, $endSql)) {

@@ -3,6 +3,7 @@
 /** Snapshot-based election review: distinct active admins approve before opening. */
 declare(strict_types=1);
 require_once __DIR__ . '/governance.php';
+require_once __DIR__ . '/precincts.php';
 function governance_lock(PDO $pdo): void { admin_accounts_lock($pdo); }
 function governance_admin_count(PDO $pdo): int
 {
@@ -34,6 +35,7 @@ function governance_request(PDO $pdo, int $eid): ?array
 /** Every ballot position needs an active candidate. Write callers hold the election row lock. */
 function election_candidate_coverage_error(PDO $pdo, int $eid): ?string
 {
+    if ($error=precinct_open_error($pdo,$eid)) return $error;
     $q = $pdo->prepare('SELECT p.position_name,
         EXISTS (SELECT 1 FROM candidates c WHERE c.election_id=p.election_id
             AND c.position_id=p.position_id AND c.is_active=1) AS has_candidate
@@ -47,6 +49,7 @@ function election_candidate_coverage_error(PDO $pdo, int $eid): ?string
 
 function governance_open_error(PDO $pdo, int $eid, ?string $end=null): ?string
 {
+    if ($error=precinct_open_error($pdo,$eid)) return $error;
     $r=governance_request($pdo,$eid);
     if (!$r) return 'Submit this election for admin approval in Election Approvals first.';
     if ($r['stale']) return 'The election changed or its reopening deadline passed. Submit it for approval again.';
@@ -58,4 +61,21 @@ function governance_open_error(PDO $pdo, int $eid, ?string $end=null): ?string
 function governance_consume(PDO $pdo,int $eid): void
 {
     $pdo->prepare("UPDATE election_approval_requests SET state='opened' WHERE election_id=? AND state='pending'")->execute([$eid]);
+}
+
+/** Validate calendar dates in Philippine time, independent of the caller's timezone. */
+function election_end_date_error(string $start, string $end, ?int $now = null): ?string
+{
+    $zone = new DateTimeZone('Asia/Manila');
+    try {
+        $s = new DateTimeImmutable($start, $zone);
+        $e = new DateTimeImmutable($end, $zone);
+    } catch (Exception $error) {
+        return 'Choose valid start and end dates.';
+    }
+    if ($e->setTimezone($zone)->format('Y-m-d') <= $s->setTimezone($zone)->format('Y-m-d'))
+        return 'Choose an end date at least one calendar day after the start date (Philippine time).';
+    if ($e->getTimestamp() <= ($now ?? time()))
+        return 'Choose a future end date and time (Philippine time).';
+    return null;
 }

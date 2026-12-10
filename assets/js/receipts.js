@@ -15,9 +15,23 @@ function closeSidebar() {
   const list = document.getElementById('receipt-list');
   const status = document.getElementById('receipt-status');
   const refresh = document.getElementById('refresh-receipts');
+  const printDialog=document.getElementById('receipt-print-dialog');
+  const printFrame=document.getElementById('receipt-print-frame');
+  function openPrint(ballotId){
+    document.getElementById('receipt-print-loading').hidden=false;
+    printFrame.src='print-ballot.php?embedded=1&ballot='+Number(ballotId);
+    printDialog.showModal();
+  }
+  printFrame.addEventListener('load',()=>{document.getElementById('receipt-print-loading').hidden=true;});
+  list.addEventListener('click',event=>{const button=event.target.closest('[data-print-ballot]');if(button)openPrint(button.dataset.printBallot);});
+  document.getElementById('close-receipt-print').addEventListener('click',()=>printDialog.close());
+  printDialog.addEventListener('close',()=>{printFrame.src='about:blank';});
+  window.addEventListener('message',event=>{
+    if(event.origin===location.origin && event.source===printFrame.contentWindow && event.data==='cv-close-ballot-print')printDialog.close();
+  });
+
   function receiptMarkup(receipt, member) {
     const note=receipt.published?'The admin has published the election results.':'Please wait for the admin to publish the election results.';
-    const printing=receipt.printing||{label:'Status unavailable',message:'Refresh or contact an authorized election officer.'};
     return `<article class="receipt-card">
       <div class="receipt-heading"><h2>${esc(receipt.electionTitle)}</h2><span class="receipt-state">✓ Vote recorded</span></div>
       <dl class="receipt-details">
@@ -25,15 +39,14 @@ function closeSidebar() {
         <div><dt>Submitted at</dt><dd>${esc(receipt.castAt)}</dd></div>
         <div><dt>Voter</dt><dd>${esc(member.name)}</dd></div>
         <div><dt>Member ID</dt><dd>${esc(member.memberId)}</dd></div>
-        <div><dt>Printing status</dt><dd class="receipt-print-status">${esc(printing.label)}</dd></div>
       </dl>
-      <p class="receipt-note">${esc(printing.message)}</p>
-      <div class="receipt-footer"><p class="receipt-note">${note}</p></div>
+      <div class="receipt-footer"><p class="receipt-note">${note}</p>${receipt.browserPrintAvailable?`<button type="button" class="receipt-button" data-print-ballot="${Number(receipt.id)}">Print my ballot</button>`:'<p class="receipt-note">Ballot details unavailable for browser printing. Your recorded vote is unchanged.</p>'}</div>
     </article>`;
   }
 
   function loadReceipts(manual = false) {
     if (pending) return pending;
+    if(printDialog.open && saved && !manual)return Promise.resolve(saved);
     refresh.disabled = true;
     refresh.textContent = 'Refreshing…';
     refresh.setAttribute('aria-busy', 'true');

@@ -131,7 +131,7 @@ if ($group === '') {
                 'GET voter/dashboard', 'GET voter/election', 'GET voter/candidates',
                 'GET voter/ballot', 'POST voter/vote', 'GET voter/results',
                 'GET voter/receipts',
-                'GET|PUT voter/profile', 'POST voter/profile-photo',
+                'GET voter/profile',
                 'GET voter/profile-photo/{memberId}', 'POST voter/change-password',
             ],
             'admin' => [
@@ -152,9 +152,16 @@ if ($route !== 'auth/logout' && is_ip_blocked()) {
 $args = array_slice($segments, 1);
 
 switch ($group) {
+    case 'precincts':
+        require __DIR__.'/routes/precincts.php';
+        try { handle_precincts($args); }
+        catch (PDOException $error) {
+            if ($error->getCode()==='23000') json_error('This precinct already exists or a related record changed. Refresh and try again.',409);
+            throw $error;
+        }
+        break;
     case 'printing':
-        require __DIR__ . '/routes/printing.php';
-        handle_printing($args);
+        json_error('Administrator ballot printing has been removed.', 410, ['code' => 'ADMIN_PRINTING_REMOVED']);
         break;
     case 'branding':
         require __DIR__ . '/routes/branding.php';

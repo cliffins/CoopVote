@@ -1,0 +1,42 @@
+[
+  {
+    "test": "backup_crypto",
+    "status": "PASS",
+    "exit_code": 0,
+    "startedUtc": "2026-12-10T17:39:32.399225+00:00",
+    "finishedUtc": "2026-12-10T17:39:32.491582+00:00",
+    "output": "Authenticated backup cryptography: 18 checks PASS\n"
+  },
+  {
+    "test": "page_navigation",
+    "status": "PASS",
+    "exit_code": 0,
+    "startedUtc": "2026-12-10T17:39:32.491629+00:00",
+    "finishedUtc": "2026-12-10T17:39:32.583604+00:00",
+    "output": "Page destinations: PASS (local role allowlist, election/tab validation, malformed and forged cookies)\n"
+  },
+  {
+    "test": "receipt_rendering",
+    "status": "PASS",
+    "exit_code": 0,
+    "startedUtc": "2026-12-10T17:39:32.583643+00:00",
+    "finishedUtc": "2026-12-10T17:39:32.708425+00:00",
+    "output": "Receipt rendering: 9 checks PASS (election switching, global-state mismatch, missing receipt, nonparticipant, escaping)\n"
+  },
+  {
+    "test": "ballot_ui",
+    "status": "PASS",
+    "exit_code": 0,
+    "startedUtc": "2026-12-10T17:39:32.708463+00:00",
+    "finishedUtc": "2026-12-10T17:39:32.794874+00:00",
+    "output": "Ballot UI: PASS (choice switching, progress, confirmation, all-abstain payload, empty-position handling)\n"
+  },
+  {
+    "test": "device_theme",
+    "status": "PASS",
+    "exit_code": 0,
+    "startedUtc": "2026-12-10T17:39:32.794910+00:00",
+    "finishedUtc": "2026-12-10T17:39:32.876979+00:00",
+    "output": "Device theme: PASS (account switching, reload, cookie recovery, separate storage, cross-tab updates, defaults, blocked storage; no preference API calls)\n"
+  }
+]

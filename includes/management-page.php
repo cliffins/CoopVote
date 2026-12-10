@@ -2,8 +2,8 @@
 // Included only by a role-guarded module page; direct requests render no UI.
 if (!defined('COOPVOTE_MANAGEMENT_PAGE')) { http_response_code(404); exit; }
 $managementTab = COOPVOTE_MANAGEMENT_PAGE;
-$managementTitle = ['themes' => 'Themes', 'officers' => 'Officer Management',
-    'approvals' => 'Election Approvals', 'branding' => 'Settings'][$managementTab];
+$managementTitle = ['themes' => 'Theme & Text Size', 'officers' => 'Officer Management',
+    'approvals' => 'Election Approvals', 'branding' => 'System Setup'][$managementTab];
 ?>
 <!DOCTYPE html>
 <html lang="en" data-cv-theme="<?= device_theme() ?>">
@@ -12,10 +12,10 @@ $managementTitle = ['themes' => 'Themes', 'officers' => 'Officer Management',
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CoopVote <?= $managementTitle ?></title>
-  <link rel="stylesheet" href="../assets/css/management.css?v=20261119-fr03">
+  <link rel="stylesheet" href="../assets/css/management.css?v=20261203-shared-alignment">
   <link rel="stylesheet" href="../assets/css/settings-sidebar.css?v=20260915">
   <link rel="stylesheet" href="../assets/css/themes.css?v=20261014-matching-palette">
-  <script src="../assets/js/appearance.js?v=20261128-permissions"></script>
+  <script src="../assets/js/appearance.js?v=20261202-precinct"></script>
   <link rel="stylesheet" href="../assets/css/navigation.css?v=20261019-sidebar-first-paint" />
   <script src="../assets/js/navigation.js?v=20261128-permissions"></script>
   <script src="../assets/js/branding.js?v=20261019-sidebar-stable"></script>
@@ -25,7 +25,7 @@ $managementTitle = ['themes' => 'Themes', 'officers' => 'Officer Management',
   <link rel="stylesheet" href="../assets/css/responsive-tables.css?v=20261112-reference-layout" />
   <script src="../assets/js/responsive-tables.js?v=20261112-table-layout" defer></script>
   <link rel="stylesheet" href="../assets/css/compact-ui.css?v=20261113-clean-logo" />
-  <link rel="stylesheet" href="../assets/css/typography.css?v=20261123-dm-sans" />
+  <link rel="stylesheet" href="../assets/css/typography.css?v=20261130-font-size" />
 </head>
 
 <body data-management-page="<?= $managementTab ?>" data-management-role="<?= $managementRole ?>">
@@ -56,12 +56,22 @@ $managementTitle = ['themes' => 'Themes', 'officers' => 'Officer Management',
       </header>
       <div class="module-content">
         <p id="page-error" role="alert" hidden></p>
-        <section id="themes" hidden aria-label="Theme preferences">
+        <section id="themes" hidden aria-label="Theme and text size preferences">
           <div class="module-intro">
             <h2>Your theme</h2>
             <p class="hint">Choose a theme for this browser. It stays the same when you sign in with another account on this device.</p>
           </div>
           <div id="theme-grid" class="theme-grid"></div>
+          <div class="panel font-size-panel" aria-labelledby="font-size-heading">
+            <h2 id="font-size-heading">Text size</h2>
+            <p class="hint" id="font-size-help">Adjust text size across CoopVote. Your choice is saved for this browser, including when you switch accounts.</p>
+            <div class="font-size-heading"><label for="cv-font-size">Font size</label><output id="cv-font-size-value" for="cv-font-size">100%</output></div>
+            <input id="cv-font-size" type="range" min="90" max="150" step="5" value="100" aria-describedby="font-size-help" aria-valuetext="100 percent">
+            <div class="font-size-limits" aria-hidden="true"><span>Smaller</span><span>Larger</span></div>
+            <p class="font-size-preview">Preview: Choose your candidates and review your selections.</p>
+            <div><button id="cv-font-size-reset" type="button">Reset to default</button></div>
+            <p class="hint" id="cv-font-size-message" role="status" aria-live="polite"></p>
+          </div>
         </section>
         <section id="officers" hidden aria-label="Officer accounts">
           <div class="panel officer-directory">
@@ -145,7 +155,7 @@ $managementTitle = ['themes' => 'Themes', 'officers' => 'Officer Management',
             </form>
           </section>
         </section>
-        <section id="branding" hidden aria-label="System settings">
+        <section id="branding" hidden aria-label="System setup">
           <form id="candidate-display-form" class="panel">
             <div class="module-intro">
               <h2>Candidate display</h2>
@@ -229,12 +239,22 @@ $managementTitle = ['themes' => 'Themes', 'officers' => 'Officer Management',
       <label>Username<input name="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9._\-]{3,50}"
           autocomplete="off" placeholder="e.g. maria.santos"></label>
       <label>Email<input name="email" type="email" required maxlength="100" autocomplete="email" placeholder="e.g. maria.santos@example.com"></label>
-      <fieldset class="responsibilities"><legend>Assigned Responsibilities</legend><p class="hint">Select the actions this officer may perform. No selections gives read-only Administrator access.</p><div id="responsibility-options"></div></fieldset>
+      <fieldset class="responsibilities"><legend>Assigned Responsibilities</legend>
+        <div class="responsibility-toolbar"><p class="hint">Choose the tasks this officer is allowed to perform.</p><output id="responsibility-count" aria-live="polite">0 selected</output></div>
+        <div id="responsibility-options"></div>
+        <p class="hint responsibility-note">No selections means no module responsibilities. Changes apply only after you save.</p>
+      </fieldset>
       <p class="hint">New officers receive a verification link, valid for 30 minutes, to set their own password. Email changes keep the current address until the new one is verified.</p>
       <p class="form-error" role="alert"></p>
       <div class="form-actions"><button type="button" data-close="officer-dialog">Cancel</button><button type="submit"
           class="primary" id="save-officer">Create Officer</button></div>
     </form>
+  </dialog>
+  <dialog id="responsibility-dialog" aria-labelledby="responsibility-view-title" aria-describedby="responsibility-account-name">
+    <div class="dialog-heading"><h2 id="responsibility-view-title">Assigned Responsibilities</h2><span id="responsibility-view-count" class="responsibility-total"></span></div>
+    <p id="responsibility-account-name"></p>
+    <div id="responsibility-view-content"></div>
+    <div class="form-actions"><button type="button" data-close="responsibility-dialog" autofocus>Close</button></div>
   </dialog>
   <dialog id="confirm-dialog" aria-labelledby="confirm-title">
     <form id="confirm-form">
@@ -247,8 +267,11 @@ $managementTitle = ['themes' => 'Themes', 'officers' => 'Officer Management',
     </form>
   </dialog>
   <div id="toast" role="status" aria-live="polite" hidden></div>
-  <script src="../assets/js/app.js?v=20261128-permissions"></script>
-  <script src="../assets/js/management.js?v=20261123-single-election"></script>
+  <script src="../assets/js/app.js?v=20261202-precinct"></script>
+  <script src="../assets/js/election-schedule.js?v=20261210-ampm"></script>
+  <link rel="stylesheet" href="../assets/css/schedule-calendar.css?v=20261210-ampm">
+  <script src="../assets/js/schedule-calendar.js?v=20261210-ampm"></script>
+  <script src="../assets/js/management.js?v=20261201-remove-admin-print"></script>
 </body>
 
 </html>

@@ -1,0 +1,1312 @@
+[
+  {
+    "file": "password-recovery.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "management.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "officer-verification.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "index.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "login.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/autoload.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "api/index.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "voter/print-ballot.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "voter/receipts.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "voter/dashboard.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "voter/results.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "voter/profile.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "voter/themes.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "voter/candidates.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "voter/election.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "voter/ballot.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/officer-management.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/election-approvals.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/ballot-printing.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/vote-monitoring.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/precinct-management.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/candidate-management.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/reports.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/dashboard.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/results.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/themes.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/branding.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/election-management.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/voter-management.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "admin/security-logs.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "config/integrity-key.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "config/runtime.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "config/security-local.example.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "config/DB.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "config/database.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "config/config.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "deployment-examples/coopvote-mail.example.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "deployment-examples/coopvote-db.example.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/sql-import.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/single-open-election.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/device-theme.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/management-page.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/auth.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/installation.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/backup-crypto.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/audit-description.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/election-operations.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/voter-page.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/voter-import.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/ballot-privacy.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/page-navigation.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/ballot-printing.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/database-security.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/profile-photo.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/election-notifications.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/helpers.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/maintenance.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/activity-log-filters.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/field-database.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/admin-access.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/address-directory.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/governance.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/password-recovery.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/page-cache.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/admin-approvals.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/privacy-migration.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/vote-integrity.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/admin-overview.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/sidebar-bootstrap.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/validation.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/field-crypto.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/session-storage.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/officer-verification.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/branding.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/database-backup.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/admin-candidates.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/role-page.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/candidate-display.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/ip-address.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/mailer.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/voter-ballot-copy.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/officer-responsibilities.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/security-alerts.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/election-action-approvals.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/field-migration.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/election-reports.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/admin-page.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/candidate-photo.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "includes/precincts.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "tools/nfr19-migrate.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "tools/nfr19-backup.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "tools/field-storage.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "tools/backup-archive.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "tools/encryption-status.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/composer/autoload_namespaces.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/composer/autoload_static.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/composer/ClassLoader.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/composer/autoload_classmap.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/composer/InstalledVersions.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/composer/platform_check.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/composer/autoload_psr4.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/composer/installed.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/composer/autoload_real.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/get_oauth_token.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/src/DSNConfigurator.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/src/PHPMailer.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/src/OAuthTokenProvider.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/src/SMTP.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/src/POP3.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/src/Exception.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/src/OAuth.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-ba.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-sk.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-vi.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-sv.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-he.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-sr.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-it.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-hy.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-as.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-ca.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-sr_latn.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-uk.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-eo.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-pl.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-mn.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-ku.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-ka.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-ru.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-fo.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-pt_br.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-sl.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-zh.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-hr.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-fi.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-et.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-pt.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-bn.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-gl.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-ro.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-si.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-fa.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-lt.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-lv.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-hi.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-tl.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-fr.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-nl.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-ms.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-az.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-el.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-ja.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-da.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-mg.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-ko.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-id.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-tr.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-af.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-es.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-ur.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-cs.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-nb.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-zh_cn.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-bg.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-be.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-de.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-hu.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "vendor/phpmailer/phpmailer/language/phpmailer.lang-ar.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "api/routes/auth.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "api/routes/voter.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "api/routes/printing.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "api/routes/<?php.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "api/routes/governance.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "api/routes/management.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "api/routes/branding.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "api/routes/admin.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "api/routes/precincts.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/revision-20261128/migrate.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/field-migrate.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/reopening-fixture.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/backup-crypto.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/nfr21-production-snapshot.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/overview-fixture.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/relational-constraints.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/page-navigation.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/nfr19-fixture.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/concurrency-fixture.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/concurrency-router.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/field-existing-migration.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/security-access-fixture.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/fr8-fixture.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/nfr21.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/database-checks.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/router.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/field-adversarial.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/security-backup-fixture.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/field-scan.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/fr03-fixture.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/seed.php",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/receipts.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/candidate-photo-preview.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/management.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/app.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/password-recovery.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/login-background-loader.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/election-operations.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/voter-address.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/navigation.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/precincts.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/branding.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/appearance.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/election-schedule.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/voter-registration.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/validation.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/viewport.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/voter-import.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/admin-overview.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/election-qr.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/settings-sidebar.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/officer-verification.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/login-background.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/schedule-calendar.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/voter-print.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/voter-navigation.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/precinct-session.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "assets/js/responsive-tables.js",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/fr8-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/compact-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/officer-verification-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/security-backup-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/photo-preview-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/table-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/admin-password-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/candidate-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/reopening-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/election-start-date-ui.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/election-validation-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/dashboard-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/theme-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/monitor-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/candidate-display-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/admin-academic-ui.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/report-preview-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/text-overflow-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/qr-login.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/overview-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/security-access-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/ballot-ui.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/security-text.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/mobile-layout-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/device-theme.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/election-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/login-branding-ui.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/voter-minimum-age-ui.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/fr03-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/result-receipts.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/toast-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/sidebar-stream-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/candidate-lock-management-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/sidebar-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/candidate-photo-browser.cjs",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "file": "database/tests/election-end-date-ui.cjs",
+    "status": "PASS",
+    "detail": ""
+  }
+]
